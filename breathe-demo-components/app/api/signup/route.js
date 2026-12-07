@@ -12,6 +12,8 @@ export const POST = handle(async (request) => {
   const config = getConfig();
   const owner = await guardCreate(request, 'signup');
   const b = await readJson(request);
+  // The password field is a demo-only control. Drop it before anything else reads the body.
+  if (b && typeof b === 'object') delete b.password;
   const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
   const fields = {};
   const firstName = str(b.firstName, 100);
@@ -19,6 +21,8 @@ export const POST = handle(async (request) => {
   const email = str(b.email, 200);
   const company = str(b.company, 200);
   const phone = str(b.phone, 40);
+  const howHeard = str(b.howHeard, 100);
+  const referredBy = str(b.referredBy, 50);
   if (!firstName) fields.firstName = 'Please enter your first name';
   if (!lastName) fields.lastName = 'Please enter your last name';
   if (!EMAIL_RE.test(email)) fields.email = 'Please enter a valid email address, e.g. name@example.com';
@@ -40,7 +44,12 @@ export const POST = handle(async (request) => {
   const customer = await traced(config, sess, 'POST', '/customers', () =>
     billing.createCustomer({
       firstName, lastName, email, company, phone,
-      metaData: { employee_band: planRecord && planRecord.employeeBand, source: 'demo-hr-components' },
+      metaData: {
+        employee_band: planRecord && planRecord.employeeBand,
+        how_heard: howHeard || 'Not Set',
+        ...(referredBy ? { referred_by: referredBy } : {}),
+        source: 'demo-hr-components',
+      },
     }));
   const subscription = await traced(config, sess, 'POST', `/customers/${customer.id}/subscription_for_items`, () =>
     billing.createTrialSubscription(customer.id, { itemPriceId: choice.itemPriceId, quantity, trialEnd }));

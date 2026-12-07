@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Demo HR software | Plans and free trial (simulated)</title>
+  <title>Demo HR software | Sample trial sign-up (simulated)</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/signup.css">
@@ -14,51 +14,82 @@
     <span>Not affiliated with Breathe HR. No real payment is processed: test Chargebee site, test cards only. Do not enter real personal or card data.</span>
     <span class="mode" id="demo-mode"></span>
   </div>
+  <main class="signup-wrap">
+    <section class="signup-card">
+      <form id="signup-form" novalidate>
+        <div id="form-error" class="form-banner-error" role="alert" hidden></div>
 
-  <nav class="site-nav" aria-label="Main">
-    <span class="site-brand">Demo HR software</span>
-    <span class="site-links">
-      <a href="/en-gb/sign-up" aria-current="page">Plans</a>
-      <a href="/payment-demo" data-testid="nav-payment-demo">Payment demo</a>
-    </span>
-  </nav>
+        <div class="form-row">
+          <div class="form-group" data-field="firstName">
+            <label for="firstName">First name: <span class="asterisk">*</span></label>
+            <input type="text" id="firstName" name="firstName" autocomplete="off" required>
+            <div class="form-error">Please enter your first name</div>
+          </div>
+          <div class="form-group" data-field="lastName">
+            <label for="lastName">Last name: <span class="asterisk">*</span></label>
+            <input type="text" id="lastName" name="lastName" autocomplete="off" required>
+            <div class="form-error">Please enter your last name</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" data-field="email">
+            <label for="email">Your business email address: <span class="asterisk">*</span></label>
+            <input type="email" id="email" name="email" autocomplete="off" required>
+            <div class="form-error">Please enter a valid email address, e.g. name@example.com</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" data-field="company">
+            <label for="company">Company name: <span class="asterisk">*</span></label>
+            <input type="text" id="company" name="company" autocomplete="off" required>
+            <div class="form-error">Please enter the name of your company</div>
+          </div>
+        </div>
 
-  <header class="landing-hero">
-    <p class="product">Demo HR software</p>
-    <h1>Pick a plan and try it free for <span id="trial-days">14</span> days</h1>
-    <p class="sub">Plans scale with the size of your team. Choose one, then start your trial: the next screen collects your details and this demo creates the trial with the Chargebee API. You stay in the app, and no payment is taken today.</p>
-    <div class="period-toggle" role="radiogroup" aria-label="Billing period" data-testid="period-toggle">
-      <button type="button" class="period-btn active" data-period="month" role="radio" aria-checked="true">Monthly</button>
-      <button type="button" class="period-btn" data-period="year" role="radio" aria-checked="false">Annual <span class="save-hint" id="save-hint"></span></button>
-    </div>
-  </header>
+        <div class="plan-grid" id="plan-list" role="radiogroup" aria-label="Plan" data-testid="plan-grid"></div>
+        <p class="plan-note" id="plan-note"></p>
 
-  <main class="landing-main">
-    <form id="signup-form" novalidate>
-      <div id="form-error" class="form-banner-error" role="alert" hidden></div>
+        <div class="form-group" data-field="contactNumber">
+          <label for="contactNumber">Your contact number: <span class="asterisk">*</span></label>
+          <input type="tel" id="contactNumber" name="contactNumber" autocomplete="off" required>
+          <div class="form-error">Please enter a valid phone number</div>
+        </div>
 
-      <fieldset class="plan-grid" id="plan-grid" data-testid="plan-grid">
-        <legend class="sr-only">Choose a plan</legend>
-      </fieldset>
+        <div class="form-group" data-field="password">
+          <label for="password">Create password: <span class="asterisk">*</span></label>
+          <input type="password" id="password" name="password" autocomplete="new-password" required data-testid="password">
+          <div class="form-error">Please create a password of at least 8 characters</div>
+        </div>
 
-      <p class="plan-note" id="plan-note"></p>
+        <div class="form-group" data-field="howHeard">
+          <label for="howHeard">How did you hear about us?</label>
+          <select id="howHeard" name="howHeard">
+            <option value="">Select an option</option>
+            <option value="Search Engine">Search engine</option>
+            <option value="Referral - friend">Recommended by a friend</option>
+            <option value="Referral - colleague">Recommended by a colleague</option>
+            <option value="Linkedin">LinkedIn</option>
+            <option value="Event or Conference">Event</option>
+            <option value="News Article">News article</option>
+            <option>Other</option>
+          </select>
+        </div>
 
-      <details class="core-list" data-testid="core-features">
-        <summary id="core-summary">What is in the core suite?</summary>
-        <ul id="core-items"></ul>
-      </details>
+        <div class="form-group" data-field="referredBy">
+          <label for="referredBy">Referral code (optional):</label>
+          <input type="text" id="referredBy" name="referredBy" maxlength="50" autocomplete="off" data-testid="referral-code">
+        </div>
 
-      <div class="action-bar" id="action-bar">
-        <div class="action-summary" id="selection-summary" data-testid="selection-summary" aria-live="polite"></div>
         <label class="terms" id="terms-label">
           <input type="checkbox" id="terms" name="terms">
-          <span>I understand this is a simulated demo: no account is created and no real payment is taken.</span>
+          <span>By signing up, you agree to Breathe's <a href="https://www.breathehr.com/terms" target="_blank" rel="noopener noreferrer">terms and conditions</a>, our <a href="https://www.breathehr.com/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>, and understand that Breathe is only available to businesses in the UK.</span>
         </label>
-        <button type="submit" class="btn-primary" id="submit-btn" data-testid="start-trial">Start trial</button>
-      </div>
-    </form>
-  </main>
 
+        <button type="submit" class="btn-primary" id="submit-btn" data-testid="start-trial">Start your 14-day free trial</button>
+        <p class="no-card">No credit card is required. You can cancel at any time.</p>
+      </form>
+    </section>
+  </main>
   <script src="/js/common.js"></script>
   <script src="/js/signup.js"></script>
 </body>

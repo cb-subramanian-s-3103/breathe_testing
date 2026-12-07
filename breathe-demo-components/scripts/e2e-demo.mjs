@@ -40,58 +40,48 @@ async function type(selector, text) {
   await el.pressSequentially(text, { delay: 25 });
 }
 
-async function signUp(n, planId = 'breathe-core-pro', period = 'month') {
+async function signUp(n, planId = 'breathe-core-pro') {
   await context.clearCookies();
-  await page.goto(`${BASE}/payment-demo`);
-  await page.waitForSelector('[data-testid="no-trial"]:not([hidden])');
-  assert.equal(await page.locator('input').count(), 0, 'no customer id input before a trial');
   await page.goto(`${BASE}/en-gb/sign-up`);
-  await page.waitForSelector('.plan-col');
+  await page.waitForSelector('.plan-card');
   await pause(400);
-  await shot(`${n}-01-landing`);
-  for (const gone of ['#firstName', '#email', '#referredBy', '#password']) {
-    assert.equal(await page.locator(gone).count(), 0, `landing page must not ask for ${gone}`);
-  }
-  assert.equal(await page.locator('.plan-col input[type="radio"]').count(), 6);
-  assert.equal(await page.locator('.plan-col input[type="radio"]:checked').count(), 1);
+  assert.equal(await page.locator('.plan-card').count(), 6, 'one card per plan');
+  assert.ok(await page.locator('[data-testid="plan-breathe-core-pro"].selected').count(), 'Pro is pre-selected');
+  assert.match(await page.locator('[data-testid="plan-breathe-core-regular"]').innerText(), /Breathe HR Regular/);
+  assert.match(await page.locator('[data-testid="plan-breathe-core-regular"]').innerText(), /£99\.00 \/ month/);
+  assert.ok(await page.locator('#password').count(), 'password field is on the form');
   assert.ok(await page.locator('[data-testid="demo-banner"]').isVisible());
   await click(page.locator('#submit-btn'));
   await pause(300);
-  assert.ok(await page.locator('.terms.invalid').count() > 0, 'terms confirmation is required');
-  if (period === 'year') await click(page.locator('.period-btn[data-period="year"]'));
-  await click(page.locator(`[data-testid="plan-${planId}"] input[type="radio"]`));
-  await click(page.locator('#terms'));
-  await shot(`${n}-02-landing-selected`);
-  await click(page.locator('#submit-btn'));
-  await page.waitForURL('**/trial');
-  await page.waitForSelector('#details-form');
-  await click(page.locator('#submit-btn'));
-  await pause(300);
-  assert.ok(await page.locator('.form-group.invalid').count() > 0, 'the details form validates');
-  await shot(`${n}-03-details-validation`);
+  assert.ok(await page.locator('.form-group.invalid').count() >= 5, 'required fields are checked');
+  assert.ok(await page.locator('.terms.invalid').count() > 0);
+  await shot(`${n}-01-signup-validation`);
   await type('#firstName', 'Priya');
   await type('#lastName', 'Shah');
-  await type('#company', 'Shah & Co Ltd');
   await type('#email', `priya.shah+${Date.now()}@example.co.uk`);
-  await type('#phone', '07700 900123');
-  await shot(`${n}-04-details-filled`);
+  await type('#company', 'Shah & Co Ltd');
+  await click(page.locator(`[data-testid="plan-${planId}"]`));
+  await type('#contactNumber', '07700 900123');
+  await type('#password', 'demo-pass-1');
+  await page.selectOption('#howHeard', 'Search Engine');
+  if (planId === 'breathe-core-pro') await type('#referredBy', 'FRIEND-2026');
+  await click(page.locator('#terms'));
+  await shot(`${n}-02-signup-filled`);
+  await page.route('**/api/signup', async (route) => {
+    const sent = route.request().postData() || '';
+    assert.equal(sent.includes('password'), false, 'the password is not sent');
+    await route.continue();
+  });
   await click(page.locator('#submit-btn'));
-  await page.waitForSelector('[data-testid="trial-created"]:not([hidden])');
-  assert.equal((await page.locator('[data-testid="sub-status"]').innerText()).toLowerCase(), 'in trial');
-  assert.match(await page.locator('[data-testid="customer-id"]').innerText(), /^cus_/);
-  assert.match(page.url(), /\/trial$/, 'the confirmation stays in the app');
-  await shot(`${n}-05-trial-created`);
-  await click(page.locator('[data-testid="go-payment"]'));
   await page.waitForURL('**/payment-demo');
+  await page.unroute('**/api/signup');
   await page.waitForSelector('[data-testid="payment-component"] *');
-  await pause(600);
+  await pause(500);
   const planText = await page.locator('#plan-kv').innerText();
-  const expected = { 'breathe-core-pro': ['Pro', '£175.00 / month'], 'breathe-core-micro': ['Micro', '£245.00 / year'], 'breathe-core-plus': ['Plus', '£579.00 / month'] }[planId];
+  const expected = { 'breathe-core-pro': ['Pro', '£175.00 / month'], 'breathe-core-micro': ['Micro', '£24.00 / month'], 'breathe-core-plus': ['Plus', '£579.00 / month'] }[planId];
   assert.ok(planText.includes(expected[0]) && planText.includes(expected[1]), `payment page should show ${expected.join(' ')}, got: ${planText}`);
-  assert.match(await page.locator('[data-testid="method-status"]').innerText(), /Apple Pay is available/);
-  assert.match(await page.locator('[data-testid="method-status"]').innerText(), /Direct debit is available/);
-  assert.equal(await page.locator('[data-testid="referral"]').count(), 0);
-  await shot(`${n}-06-payment-demo`);
+  assert.equal((await page.locator('[data-testid="sub-status"]').innerText()).toLowerCase(), 'in trial');
+  await shot(`${n}-03-payment-demo`);
 }
 
 async function addCard() {
@@ -138,10 +128,10 @@ async function addApplePay() {
   assert.match(await page.locator('[data-testid="pm-label"]').innerText(), /apple pay/i);
 }
 
-const scenarios = [['card', addCard, 'breathe-core-pro', 'month'], ['direct-debit', addDirectDebit, 'breathe-core-micro', 'year'], ['apple-pay', addApplePay, 'breathe-core-plus', 'month']];
-for (const [name, run, planId, period] of scenarios) {
-  console.log(`> scenario: ${name} (${planId}, ${period})`);
-  await signUp(name, planId, period);
+const scenarios = [['card', addCard, 'breathe-core-pro'], ['direct-debit', addDirectDebit, 'breathe-core-micro'], ['apple-pay', addApplePay, 'breathe-core-plus']];
+for (const [name, run, planId] of scenarios) {
+  console.log(`> scenario: ${name} (${planId})`);
+  await signUp(name, planId);
   await run();
   await pause(900);
   await shot(`${name}-success`);
