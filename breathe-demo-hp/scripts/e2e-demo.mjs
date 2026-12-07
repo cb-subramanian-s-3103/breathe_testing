@@ -1,4 +1,4 @@
-// Drives sign-up (plan picker) -> redirect to the Chargebee hosted checkout (simulated in mock mode) -> return -> thank-you in a real browser and checks the outcome.
+// Drives the landing page -> Chargebee hosted checkout (simulated in mock mode; it stays on Chargebee's confirmation page) -> the separate payment demo page -> Chargebee's add-payment-method page, in a real browser.
 // Usage: BASE_URL=http://localhost:8080 node scripts/e2e-demo.mjs   (set RECORD_DIR to capture video, SHOTS_DIR for screenshots)
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -99,34 +99,52 @@ async function subscribeOnCheckout(n) {
   await type('#cb-city', 'Leeds');
   await type('#cb-state', 'West Yorkshire');
   await click(page.locator('[data-testid="subscribe-btn"]'));
-  await page.waitForURL('**/account/thank-you');
-  await page.waitForSelector('[data-testid="thank-you"]:not([hidden])');
-  await pause(600);
+  await stayedOnChargebee('Your free trial has started');
+  await shot(`${n}-06-chargebee-confirmation`);
+  await openPaymentDemo();
+  await page.waitForSelector('[data-testid="payment-ready"]:not([hidden])');
   assert.equal((await page.locator('[data-testid="sub-status"]').innerText()).toLowerCase(), 'in trial');
-  assert.match(await page.locator('[data-testid="hp-state"]').innerText(), /acknowledged/i);
-  assert.match(await page.locator('[data-testid="pm-label"]').innerText(), /none yet/i);
-  assert.match(await page.locator('[data-testid="customer-id"]').innerText(), /^[A-Za-z0-9_]+$/);
-  assert.equal(await page.locator('[data-testid="cust-email"]').innerText(), email, 'thank-you shows the email Chargebee collected');
-  assert.equal(await page.locator('[data-testid="cust-name"]').innerText(), 'Priya Shah', 'thank-you shows the name Chargebee collected');
-  await shot(`${n}-05-trial-started`);
+  assert.equal(await page.locator('[data-testid="cust-email"]').innerText(), email, 'payment demo shows the email Chargebee collected');
+  assert.equal(await page.locator('[data-testid="cust-name"]').innerText(), 'Priya Shah', 'payment demo shows the name Chargebee collected');
+  assert.ok(await page.locator('[data-testid="no-sources"]').isVisible(), 'no payment method on file yet');
+  await shot(`${n}-07-payment-demo`);
+}
+
+async function stayedOnChargebee(title) {
+  await page.waitForSelector('[data-testid="cb-confirmation"]:not([hidden])');
+  assert.match(page.url(), /\/mock-chargebee\/pages\//, 'the visitor stays on the Chargebee page');
+  assert.ok((await page.locator('[data-testid="cb-confirmation"]').innerText()).includes(title));
+  await pause(1200);
+  assert.match(page.url(), /\/mock-chargebee\/pages\//, 'no redirect back to the app');
+}
+
+async function openPaymentDemo() {
+  await page.goto(`${BASE}/en-gb/sign-up`);
+  await page.waitForSelector('.plan-col');
+  await click(page.locator('[data-testid="nav-payment-demo"]'));
+  await page.waitForURL('**/payment-demo');
+  assert.ok(await page.locator('[data-testid="demo-banner"]').isVisible(), 'banner on the payment demo page');
+  await page.waitForSelector('#loading', { state: 'hidden' });
+  await pause(400);
 }
 
 async function goToPaymentMethodPage() {
-  await click(page.locator('[data-testid="retry-btn"]'));
+  await click(page.locator('[data-testid="add-payment-btn"]'));
   await page.waitForURL('**/mock-chargebee/pages/*');
   await pause(400);
 }
 
-async function expectThankYou(pattern) {
-  await page.waitForURL('**/account/thank-you');
-  await page.waitForSelector('[data-testid="thank-you"]:not([hidden])');
-  await pause(600);
-  assert.match(await page.locator('[data-testid="pm-label"]').innerText(), pattern);
+async function expectSaved(pattern) {
+  await stayedOnChargebee('Payment method saved');
+  await shot('payment-saved-confirmation');
+  await openPaymentDemo();
+  await page.waitForSelector('[data-testid="payment-ready"]:not([hidden])');
+  assert.match(await page.locator('[data-testid="payment-sources"]').innerText(), pattern);
   assert.equal((await page.locator('[data-testid="sub-status"]').innerText()).toLowerCase(), 'in trial');
 }
 
 async function noCard() {
-  assert.ok(await page.locator('[data-testid="retry-btn"]').isVisible(), 'offers to add a payment method');
+  assert.ok(await page.locator('[data-testid="add-payment-btn"]').isVisible(), 'offers to add a payment method');
 }
 
 async function addCard() {
@@ -143,7 +161,7 @@ async function addCard() {
   await page.fill('#cb-number', '');
   await type('#cb-number', '4242424242424242');
   await click(page.locator('#cb-save-card'));
-  await expectThankYou(/visa ending 4242/i);
+  await expectSaved(/visa ending 4242/i);
 }
 
 async function addDirectDebit() {
@@ -155,14 +173,14 @@ async function addDirectDebit() {
   await click(page.locator('#cb-mandate'));
   await shot('direct-debit-filled');
   await click(page.locator('#cb-save-dd'));
-  await expectThankYou(/direct debit ending 2345/i);
+  await expectSaved(/direct debit ending 2345/i);
 }
 
 async function addApplePay() {
   await goToPaymentMethodPage();
   await click(page.locator('.cb-tab[data-m="apple_pay"]'));
   await click(page.locator('[data-testid="apple-pay-button"]'));
-  await expectThankYou(/apple pay/i);
+  await expectSaved(/apple pay/i);
 }
 
 async function cancelOnHostedPage() {
@@ -172,6 +190,25 @@ async function cancelOnHostedPage() {
   assert.match(await page.locator('#form-error').innerText(), /cancelled/i);
   await pause(500);
   await shot('cancelled-back-on-signup');
+  await openPaymentDemo();
+  await page.waitForSelector('[data-testid="checkout-pending"]:not([hidden])');
+  assert.equal(await page.locator('[data-testid="payment-ready"]').isVisible(), false, 'no customer for a cancelled checkout');
+  assert.match(await page.locator('#pending-text').innerText(), /cancelled/i);
+  await shot('payment-demo-checkout-pending');
+}
+
+async function beforeAnyCheckout() {
+  await page.goto(`${BASE}/payment-demo`);
+  await page.waitForSelector('[data-testid="no-checkout"]:not([hidden])');
+  assert.ok(await page.locator('[data-testid="demo-banner"]').isVisible(), 'banner on the payment demo page');
+  assert.equal(await page.locator('[data-testid="payment-ready"]').isVisible(), false);
+  assert.equal(await page.locator('input').count(), 0, 'no customer id or email input');
+  await shot('payment-demo-no-checkout');
+  const attempt = await page.evaluate(async () => {
+    const r = await fetch('/api/hosted-page', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerId: 'cus_attacker', email: 'x@example.com' }) });
+    return r.status;
+  });
+  assert.equal(attempt, 409, 'creating a payment page without a completed checkout is refused');
 }
 
 const scenarios = [
@@ -181,6 +218,7 @@ const scenarios = [
   ['trial-no-card', noCard, 'breathe-core-pro', 'month'],
   ['cancelled', cancelOnHostedPage, 'breathe-core-pro', 'month'],
 ];
+await beforeAnyCheckout();
 for (const [name, run, planId, period] of scenarios) {
   console.log(`> scenario: ${name} (${planId}, ${period})`);
   await signUp(name, planId, period);

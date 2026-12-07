@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo HR software | Payment demo (simulated)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/payment.css">
+</head>
+<body class="app">
+  <div class="demo-banner" id="demo-banner" data-testid="demo-banner" role="note">
+    <strong>SIMULATED DEMO</strong>
+    <span>Not affiliated with Breathe HR. No real payment is processed: test Chargebee site, test cards only. Do not enter real personal or card data.</span>
+    <span class="mode" id="demo-mode"></span>
+  </div>
+  <nav class="site-nav" aria-label="Main">
+    <span class="site-brand">Demo HR software</span>
+    <span class="site-links">
+      <a href="/en-gb/sign-up">Plans</a>
+      <a href="/payment-demo" aria-current="page">Payment demo</a>
+    </span>
+  </nav>
+
+  <main class="pd-main">
+    <h1>Payment demo</h1>
+    <p class="lede">Add a payment method to the customer from your latest trial checkout, using Chargebee's full-page hosted payment page: card, Apple Pay or direct debit, whichever the Chargebee test site offers.</p>
+
+    <div id="loading" class="loading">Looking up your latest checkout…</div>
+    <div id="error" class="alert" role="alert" hidden></div>
+
+    <section class="card notice-card" id="no-checkout" hidden data-testid="no-checkout">
+      <h2>Start a trial first</h2>
+      <p>This demo needs a customer, and it only uses the one created by a trial checkout you completed in this browser. You have not completed one yet.</p>
+      <a class="btn-secondary" href="/en-gb/sign-up">Choose a plan</a>
+    </section>
+
+    <section class="card notice-card" id="pending" hidden data-testid="checkout-pending">
+      <h2>Your latest checkout is not complete</h2>
+      <p id="pending-text"></p>
+      <a class="btn-secondary" href="/en-gb/sign-up">Choose a plan</a>
+      <button type="button" class="btn-secondary" id="refresh-btn">Check again</button>
+    </section>
+
+    <section class="card" id="ready" hidden data-testid="payment-ready">
+      <h2>Customer from your latest checkout</h2>
+      <dl class="kv" id="customer-kv"></dl>
+      <h2 style="margin-top:22px">Payment methods on file</h2>
+      <ul class="source-list" id="sources" data-testid="payment-sources"></ul>
+      <div class="pd-actions">
+        <button type="button" class="btn-primary" id="payment-btn" data-testid="add-payment-btn">Add a payment method</button>
+      </div>
+      <p class="fineprint">You will go to Chargebee's own page to add the payment method and stay there: it does not send you back to this app. Come back to this page afterwards (or reload it) to see what is on file. Use test cards only.</p>
+    </section>
+
+    <details class="trace" id="trace" hidden></details>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/payment-demo.js"></script>
+</body>
+</html>

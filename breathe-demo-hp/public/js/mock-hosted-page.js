@@ -28,11 +28,21 @@
     showError('');
   }));
 
+  function showDone(title, text) {
+    ['cb-summary', 'cb-checkout', 'cb-methods', 'cb-cancel', 'cb-error'].forEach((id) => { $(id).hidden = true; });
+    $('cb-title').textContent = 'Confirmation';
+    $('cb-subtitle').textContent = '';
+    $('cb-done-title').textContent = title;
+    $('cb-done-text').textContent = text;
+    $('cb-done').hidden = false;
+  }
+
   async function complete(method, extra) {
     showError('');
     try {
-      const { redirect } = await post(`/api/mock/hosted-page/${pageId}/complete`, { method, ...extra });
-      window.location.assign(redirect);
+      const { type } = await post(`/api/mock/hosted-page/${pageId}/complete`, { method, ...extra });
+      if (type === 'checkout_new') showDone('Your free trial has started', 'Thank you. Your trial subscription has been set up. No payment is due today.');
+      else showDone('Payment method saved', 'Thank you. The payment method has been added to your account.');
     } catch (err) {
       showError(err.message);
     }
@@ -63,7 +73,8 @@
   $('cb-cancel').addEventListener('click', async () => {
     try {
       const { redirect } = await post(`/api/mock/hosted-page/${pageId}/cancel`);
-      window.location.assign(redirect);
+      if (redirect) window.location.assign(redirect);
+      else showDone('Cancelled', 'Nothing was saved and nothing was charged.');
     } catch (err) { showError(err.message); }
   });
 })();

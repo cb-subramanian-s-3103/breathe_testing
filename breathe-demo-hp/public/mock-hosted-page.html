@@ -21,6 +21,12 @@
       <p class="cb-sub" id="cb-subtitle">Simulated. Nothing is charged and nothing is stored.</p>
       <div id="cb-summary" class="cb-summary" hidden data-testid="checkout-summary"></div>
       <div id="cb-error" class="cb-error" hidden></div>
+      <div id="cb-done" class="cb-done" hidden data-testid="cb-confirmation" role="status">
+        <div class="cb-tick" aria-hidden="true">&#10003;</div>
+        <h2 id="cb-done-title"></h2>
+        <p id="cb-done-text"></p>
+        <p class="cb-sub">Simulated confirmation page. Like Chargebee's own page, it does not send you back to the app.</p>
+      </div>
       <div id="cb-checkout" hidden data-testid="checkout-form">
         <h2 class="cb-h2">Account Details</h2>
         <div class="cb-field"><label>Email</label><input id="cb-email" type="email" autocomplete="off" data-testid="cb-email"></div>
@@ -74,7 +80,7 @@
         <button class="cb-btn" id="cb-save-dd" type="button">Set up direct debit</button>
       </div>
       </div>
-      <button class="cb-link" id="cb-cancel" type="button">Cancel and go back</button>
+      <button class="cb-link" id="cb-cancel" type="button">Cancel</button>
     </div>
     <div class="cb-foot">Simulated page. Nothing is processed.</div>
   </div>

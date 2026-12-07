@@ -18,12 +18,12 @@ export default function createLiveBilling(config) {
     },
 
     // Hosted checkout for a new subscription (full page). Chargebee collects the customer details and creates the
-    // customer and the trial subscription when the visitor completes the page.
-    async createCheckoutPage({ itemPriceId, quantity, trialEnd, redirectUrl, cancelUrl }) {
+    // customer and the trial subscription when the visitor completes the page. No redirect_url: Chargebee shows its
+    // own confirmation page.
+    async createCheckoutPage({ itemPriceId, quantity, trialEnd, cancelUrl }) {
       const { hosted_page } = await chargebee.hostedPage.checkoutNewForItems({
         subscription_items: [{ item_price_id: itemPriceId, quantity }],
         subscription: { trial_end: trialEnd },
-        redirect_url: redirectUrl,
         cancel_url: cancelUrl,
       });
       return hosted_page;
@@ -39,12 +39,9 @@ export default function createLiveBilling(config) {
       return customer;
     },
 
-    // Full-page "add a payment method" page for an existing customer.
-    async createManagePaymentSourcesPage({ customerId, redirectUrl }) {
-      const { hosted_page } = await chargebee.hostedPage.managePaymentSources({
-        customer: { id: customerId },
-        redirect_url: redirectUrl,
-      });
+    // Full-page "add a payment method" page for an existing customer. No redirect_url: the visitor stays on Chargebee.
+    async createManagePaymentSourcesPage({ customerId }) {
+      const { hosted_page } = await chargebee.hostedPage.managePaymentSources({ customer: { id: customerId } });
       return hosted_page;
     },
 

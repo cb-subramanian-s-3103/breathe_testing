@@ -50,14 +50,14 @@ export default function createMockBilling(config, store) {
       };
     },
 
-    async createCheckoutPage({ itemPriceId, quantity, trialEnd, redirectUrl, cancelUrl }) {
+    async createCheckoutPage({ itemPriceId, quantity, trialEnd, cancelUrl }) {
       if (!config.catalogEntries.some((e) => e.itemPriceId === itemPriceId)) throw notFound('Item price');
-      return newPage('checkout_new', { redirect_url: redirectUrl, cancel_url: cancelUrl, pending: { itemPriceId, quantity, trialEnd } });
+      return newPage('checkout_new', { cancel_url: cancelUrl, pending: { itemPriceId, quantity, trialEnd } });
     },
 
-    async createManagePaymentSourcesPage({ customerId, redirectUrl }) {
+    async createManagePaymentSourcesPage({ customerId }) {
       if (!store.customers[customerId]) throw notFound('Customer');
-      return newPage('manage_payment_sources', { customer_id: customerId, redirect_url: redirectUrl });
+      return newPage('manage_payment_sources', { customer_id: customerId });
     },
 
     async retrieveHostedPage(hostedPageId) {

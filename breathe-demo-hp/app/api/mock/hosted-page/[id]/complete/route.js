@@ -24,5 +24,5 @@ export const POST = handle(async (request, { params }) => {
     if (!EMAIL_RE.test(details.email)) throw new HttpError(422, 'Please enter a valid email address.');
   }
   const page = billing.mockCompleteHostedPage(id, base, details);
-  return json(request, { redirect: `${page.redirect_url}?id=${page.id}&state=succeeded` }, { sess });
+  return json(request, { done: true, type: page.type }, { sess });
 });

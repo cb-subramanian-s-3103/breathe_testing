@@ -28,3 +28,5 @@ body.cb { background: #f5f7fa; font-family: Inter, -apple-system, 'Segoe UI', Ro
 .cb-summary dd { margin: 0; text-align: right; font-weight: 600; word-break: break-word; }
 .cb-notice { margin-bottom: 16px; }
 .cb-h2 { font-size: 15px; margin: 14px 0 8px; color: #3a4a63; }
+.cb-done { text-align: center; padding: 8px 0 4px; }
+.cb-tick { width: 52px; height: 52px; border-radius: 50%; background: #cdeed9; color: #0b4a22; font-size: 28px; display: grid; place-items: center; margin: 0 auto 12px; }

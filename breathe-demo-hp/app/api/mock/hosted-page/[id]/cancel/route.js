@@ -13,5 +13,5 @@ export const POST = handle(async (request, { params }) => {
   const sess = getSession(request);
   const page = sess && billingFor(config, sess).mockCancelHostedPage(id);
   if (!page) throw new HttpError(404, 'Hosted page not found');
-  return json(request, { redirect: page.cancel_url || `${page.redirect_url}?id=${page.id}&state=cancelled` }, { sess });
+  return json(request, { redirect: page.cancel_url || null }, { sess });
 });

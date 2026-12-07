@@ -4,6 +4,14 @@ body.signup {
 }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
 
+.site-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1280px; margin: 0 auto; padding: 14px 20px 0; }
+.site-brand { font-weight: 700; }
+.site-links { display: flex; gap: 6px; }
+.site-links a { color: var(--demo-text); text-decoration: none; font-size: 15px; padding: 6px 12px; border-radius: 16px; }
+.site-links a:hover { background: var(--demo-accent-light); }
+.site-links a[aria-current="page"] { background: var(--demo-accent-light); color: var(--demo-accent-dark); font-weight: 600; }
+.site-links a:focus-visible { outline: 3px solid #a5b4fc; }
+
 .landing-hero { max-width: 880px; margin: 0 auto; padding: 36px 20px 10px; text-align: center; }
 .landing-hero .product { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--demo-accent); }
 .landing-hero h1 { font-weight: 700; font-size: 36px; line-height: 1.15; margin: 0 0 12px; }

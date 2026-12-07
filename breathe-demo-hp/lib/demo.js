@@ -1,8 +1,6 @@
 import { getConfig } from './config.js';
 import createLiveBilling from './billing-live.js';
 import createMockBilling from './billing-mock.js';
-import { HttpError } from './http.js';
-import { getSession } from './session.js';
 
 // Sample employee bands: the first screen only uses them to suggest a plan.
 export const EMPLOYEE_BANDS = {
@@ -37,24 +35,30 @@ export async function traced(config, sess, method, endpoint, fn) {
   }
 }
 
-// A session exists once a checkout page was created (hostedPageId); the customer id is only known after Chargebee
-// has completed the checkout, so routes that act on the customer ask for it explicitly.
-export function requireSession(request, { customer = false } = {}) {
-  const sess = getSession(request);
-  if (!sess || !sess.hostedPageId || (customer && !sess.customerId)) {
-    throw new HttpError(401, 'No sign-up in progress. Please start a trial first.');
+// The visitor's most recent checkout is the hosted page id kept in the signed session cookie. Whether it finished, and
+// which customer it created, is always read from Chargebee: nothing the browser sends can name a customer.
+export async function latestCheckout(config, sess, billing) {
+  if (!sess || !sess.checkoutPageId) return { state: 'none' };
+  let page;
+  try {
+    page = await traced(config, sess, 'GET', `/hosted_pages/${sess.checkoutPageId}`, () => billing.retrieveHostedPage(sess.checkoutPageId));
+  } catch (err) {
+    if (err.api_error_code === 'resource_not_found') return { state: 'pending', pageState: 'expired' };
+    throw err;
   }
-  return sess;
+  const content = page.content || {};
+  const done = page.state === 'succeeded' || page.state === 'acknowledged';
+  if (!done || !content.customer || !content.customer.id) return { state: 'pending', pageState: page.state };
+  if (page.state === 'succeeded') {
+    await traced(config, sess, 'POST', `/hosted_pages/${page.id}/acknowledge`, () => billing.acknowledgeHostedPage(page.id)).catch(() => null);
+  }
+  return {
+    state: 'ready',
+    pageState: page.state,
+    customerId: content.customer.id,
+    subscriptionId: content.subscription && content.subscription.id,
+  };
 }
-
-export const publicSummary = (sess) => ({
-  customerId: sess.customerId || null,
-  subscriptionId: sess.subscriptionId || null,
-  quantity: sess.quantity,
-  trialEnd: sess.trialEnd,
-  subscriptionStatus: sess.subscriptionStatus,
-  plan: sess.plan,
-});
 
 export function describePaymentSource(ps) {
   return {

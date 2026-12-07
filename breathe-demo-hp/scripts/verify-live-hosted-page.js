@@ -1,6 +1,6 @@
 // Live API check against a running server in live mode (no payment, no card details).
 // Submits the sign-up through the app, which asks Chargebee for a hosted checkout page (checkout_new_for_items, 14-day trial)
-// and checks the URL is a Chargebee page. Nothing is created in Chargebee until a visitor completes that page.
+// checks the URL is a Chargebee page, and that the payment demo refuses to act before a checkout has been completed. Nothing is created in Chargebee until a visitor completes that page.
 // Usage: BASE_URL=http://localhost:8080 node scripts/verify-live-hosted-page.js
 const BASE = process.env.BASE_URL || 'http://localhost:8080';
 let cookie = '';
@@ -28,12 +28,13 @@ async function call(path, options = {}) {
   if (signup.status !== 201) throw new Error(`signup failed: ${JSON.stringify(signup.body)}`);
   const url = new URL(signup.body.url);
   if (!url.hostname.endsWith('.chargebee.com')) throw new Error(`unexpected hosted page host ${url.hostname}`);
-  console.log(`checkout hosted page ${signup.body.hostedPageId.slice(0, 10)}... -> https://${url.hostname}${url.pathname.slice(0, 12)}... (expires ${new Date(signup.body.expiresAt * 1000).toISOString()})`);
+  console.log(`checkout hosted page -> https://${url.hostname}${url.pathname.slice(0, 12)}... (expires ${new Date(signup.body.expiresAt * 1000).toISOString()})`);
 
-  const back = await call('/account/payment/return');
-  console.log(`return handler (visitor never paid) -> ${back.status} ${back.location}`);
-  const ty = (await call('/api/thank-you')).body;
-  if (ty.completed) throw new Error('expected an incomplete checkout');
-  console.log(`thank-you data: completed=${ty.completed}, hosted page ${ty.hostedPage.type} is ${ty.hostedPage.state}`);
+  const before = (await call('/api/payment-demo')).body;
+  if (before.state !== 'pending') throw new Error(`expected a pending checkout, got ${before.state}`);
+  console.log(`payment demo (visitor never paid): ${before.state}, checkout page is ${before.checkoutState}`);
+  const refused = await call('/api/hosted-page', { method: 'POST', body: { customerId: 'cus_not_allowed' } });
+  if (refused.status !== 409) throw new Error(`expected 409 without a completed checkout, got ${refused.status}`);
+  console.log('payment page without a completed checkout -> 409 (a posted customer id is ignored)');
   console.log('LIVE HOSTED CHECKOUT CHECK PASSED');
 })().catch((err) => { console.error(err.message); process.exit(1); });

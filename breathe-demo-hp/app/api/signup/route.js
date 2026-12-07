@@ -2,13 +2,16 @@ import { getConfig } from '../../../lib/config.js';
 import { HttpError, handle, json, readJson } from '../../../lib/http.js';
 import { guardCreate } from '../../../lib/guard.js';
 import { publicOrigin } from '../../../lib/session.js';
-import { billingFor, publicSummary, traced } from '../../../lib/demo.js';
+import { billingFor, traced } from '../../../lib/demo.js';
 
 export const dynamic = 'force-dynamic';
 
-// Step 1: only the plan is chosen here. The server asks Chargebee for a hosted checkout page that carries the chosen
-// item price and a trial end. No customer details are sent: the hosted checkout collects them. Nothing is created in
-// Chargebee yet; Chargebee creates the customer and the trial subscription when the visitor completes the page.
+// Only the plan is chosen here. The server asks Chargebee for a hosted checkout page that carries the chosen item
+// price and a trial end. No customer details are sent: the hosted checkout collects them. There is no redirect_url, so
+// after checkout the visitor stays on Chargebee's own confirmation page. cancel_url is kept: it is only followed when
+// the visitor presses Cancel on the checkout, it carries no data, and it leads to this app's own landing page.
+// Nothing is created in Chargebee yet; Chargebee creates the customer and the trial subscription when the visitor
+// completes the page.
 export const POST = handle(async (request) => {
   const config = getConfig();
   await guardCreate(request, 'signup');
@@ -32,17 +35,9 @@ export const POST = handle(async (request) => {
       itemPriceId: choice.itemPriceId,
       quantity,
       trialEnd,
-      redirectUrl: `${origin}/account/payment/return`,
       cancelUrl: `${origin}/en-gb/sign-up?checkout=cancelled`,
     }));
 
-  Object.assign(sess, {
-    hostedPageId: page.id,
-    hostedPageType: 'checkout_new',
-    quantity,
-    trialEnd,
-    subscriptionStatus: null,
-    plan,
-  });
-  return json(request, { ok: true, url: page.url, hostedPageId: page.id, expiresAt: page.expires_at }, { status: 201, sess });
+  Object.assign(sess, { checkoutPageId: page.id, quantity, trialEnd, plan });
+  return json(request, { ok: true, url: page.url, expiresAt: page.expires_at }, { status: 201, sess });
 });
