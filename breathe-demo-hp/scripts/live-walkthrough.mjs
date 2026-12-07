@@ -1,5 +1,5 @@
-// Live walkthrough: landing page -> Chargebee hosted checkout (stays on Chargebee's confirmation page) -> payment demo page -> Chargebee's add-payment-method page.
-// It completes the no-card trial checkout (billing address only) and stops at the add-payment-method page: it never enters card or bank details.
+// Live walkthrough: landing page -> Chargebee hosted checkout (stays on Chargebee's confirmation page) -> payment demo page -> Chargebee's add-payment-method overlay.
+// It completes the no-card trial checkout (billing address only) and only opens and closes the add-payment-method overlay: it never enters card or bank details.
 // Needs the server running in live mode.
 // Usage: BASE_URL=http://localhost:8080 RECORD_DIR=/tmp/vid SHOTS_DIR=/tmp/shots node scripts/live-walkthrough.mjs
 import { chromium } from 'playwright-core';
@@ -79,12 +79,26 @@ assert.equal((await page.locator('[data-testid="sub-status"]').innerText()).toLo
 await pause(800);
 await shot('live-06-payment-demo');
 console.log('payment demo:', (await page.locator('#customer-kv').innerText()).replace(/\n+/g, ' | '));
-// Follow the button to Chargebee's page, then stop: nothing is entered there.
+// The button opens Chargebee's add-payment-method page as an overlay (Chargebee.js) on this same page. Nothing is
+// entered there: the check is that it opens without CSP violations and that closing it refreshes the page in place.
+await page.evaluate(() => {
+  window.__noNavigation = true;
+  window.__csp = [];
+  document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+});
+const callsBefore = await page.locator('#trace summary').innerText();
 await click(page.locator('[data-testid="add-payment-btn"]'));
-await page.waitForURL(/\.chargebee\.com\/(pages|portal)\//, { timeout: 30000 });
+await page.waitForSelector('iframe[src*=".chargebee.com/"]', { timeout: 30000 });
 await page.waitForLoadState('networkidle');
-await pause(2500);
-await shot('live-07-chargebee-add-payment-method');
+await pause(4000);
+assert.match(page.url(), /\/payment-demo$/, 'the overlay opens on the payment demo page');
+assert.ok(await page.locator('[data-testid="cust-email"]').isVisible(), 'the page stays visible behind the overlay');
+assert.deepEqual(await page.evaluate(() => window.__csp), [], 'no CSP violations on the payment demo page');
+await shot('live-07-payment-demo-overlay');
+await page.keyboard.press('Escape');
+await page.waitForFunction((before) => document.querySelector('#trace summary').innerText !== before, callsBefore, { timeout: 15000 });
+assert.equal(await page.evaluate(() => window.__noNavigation === true), true, 'closing the overlay refreshes in place');
+console.log('overlay opened and closed without navigation or CSP violations');
 const video = page.video();
 await context.close();
 if (video && RECORD_DIR) console.log('video:', await video.path());

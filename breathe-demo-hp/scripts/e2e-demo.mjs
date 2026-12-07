@@ -34,8 +34,8 @@ async function click(locator) {
   await pause(150);
   await locator.click();
 }
-async function type(selector, text) {
-  const el = page.locator(selector);
+async function type(selector, text, scope = page) {
+  const el = scope.locator(selector);
   await click(el);
   await el.pressSequentially(text, { delay: 25 });
 }
@@ -128,58 +128,76 @@ async function openPaymentDemo() {
   await pause(400);
 }
 
+const overlay = () => page.frameLocator('[data-testid="overlay-frame"]');
+
+// The payment method page opens as an overlay on /payment-demo: the page behind it stays loaded (the marker survives)
+// and nothing navigates away.
 async function goToPaymentMethodPage() {
+  await page.evaluate(() => { window.__noNavigation = true; });
   await click(page.locator('[data-testid="add-payment-btn"]'));
-  await page.waitForURL('**/mock-chargebee/pages/*');
+  await page.waitForSelector('[data-testid="mock-overlay"]');
+  await overlay().locator('.cb-tabs').waitFor();
+  assert.match(page.url(), /\/payment-demo$/, 'the overlay opens on the payment demo page');
+  assert.ok(await page.locator('[data-testid="cust-email"]').isVisible(), 'the page stays visible behind the overlay');
   await pause(400);
 }
 
 async function expectSaved(pattern) {
-  await stayedOnChargebee('Payment method saved');
-  await shot('payment-saved-confirmation');
-  await openPaymentDemo();
-  await page.waitForSelector('[data-testid="payment-ready"]:not([hidden])');
+  await page.waitForSelector('[data-testid="mock-overlay"]', { state: 'detached' });
+  assert.equal(await page.evaluate(() => window.__noNavigation === true), true, 'no full navigation: the page was refreshed in place');
+  assert.match(page.url(), /\/payment-demo$/);
+  await page.waitForFunction((src) => new RegExp(src, 'i').test(document.querySelector('[data-testid="payment-sources"]').innerText), pattern.source);
+  await shot('payment-saved-refreshed');
   assert.match(await page.locator('[data-testid="payment-sources"]').innerText(), pattern);
   assert.equal((await page.locator('[data-testid="sub-status"]').innerText()).toLowerCase(), 'in trial');
 }
 
 async function noCard() {
   assert.ok(await page.locator('[data-testid="add-payment-btn"]').isVisible(), 'offers to add a payment method');
+  await goToPaymentMethodPage();
+  await click(page.locator('[data-testid="overlay-close"]'));
+  await page.waitForSelector('[data-testid="mock-overlay"]', { state: 'detached' });
+  assert.equal(await page.evaluate(() => window.__noNavigation === true), true, 'closing the overlay does not navigate');
+  assert.ok(await page.locator('[data-testid="no-sources"]').isVisible(), 'closing without saving leaves no payment method');
+  assert.equal(await page.locator('[data-testid="add-payment-btn"]').isDisabled(), false, 'the button is usable again');
 }
 
 async function addCard() {
   await goToPaymentMethodPage();
-  await shot('card-payment-method-page');
-  await type('#cb-name', 'Priya Shah');
-  await type('#cb-number', '4000000000000002');
-  await type('#cb-expiry', '1230');
-  await type('#cb-cvc', '123');
-  await click(page.locator('#cb-save-card'));
-  await page.waitForSelector('#cb-error:not([hidden])');
+  await shot('card-overlay-open');
+  const f = overlay();
+  await type('#cb-name', 'Priya Shah', f);
+  await type('#cb-number', '4000000000000002', f);
+  await type('#cb-expiry', '1230', f);
+  await type('#cb-cvc', '123', f);
+  await click(f.locator('#cb-save-card'));
+  await f.locator('#cb-error:not([hidden])').waitFor();
   await shot('card-declined');
   await pause(700);
-  await page.fill('#cb-number', '');
-  await type('#cb-number', '4242424242424242');
-  await click(page.locator('#cb-save-card'));
+  await f.locator('#cb-number').fill('');
+  await type('#cb-number', '4242424242424242', f);
+  await click(f.locator('#cb-save-card'));
   await expectSaved(/visa ending 4242/i);
 }
 
 async function addDirectDebit() {
   await goToPaymentMethodPage();
-  await click(page.locator('.cb-tab[data-m="direct_debit"]'));
-  await type('#cb-holder', 'Priya Shah');
-  await type('#cb-sort', '108800');
-  await type('#cb-account', '00012345');
-  await click(page.locator('#cb-mandate'));
+  const f = overlay();
+  await click(f.locator('.cb-tab[data-m="direct_debit"]'));
+  await type('#cb-holder', 'Priya Shah', f);
+  await type('#cb-sort', '108800', f);
+  await type('#cb-account', '00012345', f);
+  await click(f.locator('#cb-mandate'));
   await shot('direct-debit-filled');
-  await click(page.locator('#cb-save-dd'));
+  await click(f.locator('#cb-save-dd'));
   await expectSaved(/direct debit ending 2345/i);
 }
 
 async function addApplePay() {
   await goToPaymentMethodPage();
-  await click(page.locator('.cb-tab[data-m="apple_pay"]'));
-  await click(page.locator('[data-testid="apple-pay-button"]'));
+  const f = overlay();
+  await click(f.locator('.cb-tab[data-m="apple_pay"]'));
+  await click(f.locator('[data-testid="apple-pay-button"]'));
   await expectSaved(/apple pay/i);
 }
 

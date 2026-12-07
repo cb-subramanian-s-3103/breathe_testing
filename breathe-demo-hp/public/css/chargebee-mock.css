@@ -30,3 +30,8 @@ body.cb { background: #f5f7fa; font-family: Inter, -apple-system, 'Segoe UI', Ro
 .cb-h2 { font-size: 15px; margin: 14px 0 8px; color: #3a4a63; }
 .cb-done { text-align: center; padding: 8px 0 4px; }
 .cb-tick { width: 52px; height: 52px; border-radius: 50%; background: #cdeed9; color: #0b4a22; font-size: 28px; display: grid; place-items: center; margin: 0 auto 12px; }
+
+body.cb-embed { background: #fff; min-height: 0; }
+body.cb-embed .demo-banner, body.cb-embed .cb-top, body.cb-embed .cb-notice, body.cb-embed .cb-foot { display: none; }
+body.cb-embed .cb-wrap { margin: 0 auto; padding: 0; max-width: none; }
+body.cb-embed .cb-card { border: 0; box-shadow: none; border-radius: 0; padding: 18px 22px; }

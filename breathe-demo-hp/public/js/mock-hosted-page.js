@@ -1,5 +1,8 @@
 (async () => {
   const $ = (id) => document.getElementById(id);
+  const embedded = new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window;
+  if (embedded) document.body.classList.add('cb-embed');
+  const tellParent = (event) => window.parent.postMessage({ source: 'mock-chargebee', event }, location.origin);
   const pageId = encodeURIComponent(location.pathname.split('/').pop());
   const showError = (m) => { $('cb-error').textContent = m || ''; $('cb-error').hidden = !m; };
   const post = async (path, body) => {
@@ -41,6 +44,7 @@
     showError('');
     try {
       const { type } = await post(`/api/mock/hosted-page/${pageId}/complete`, { method, ...extra });
+      if (embedded && type !== 'checkout_new') { tellParent('success'); return; }
       if (type === 'checkout_new') showDone('Your free trial has started', 'Thank you. Your trial subscription has been set up. No payment is due today.');
       else showDone('Payment method saved', 'Thank you. The payment method has been added to your account.');
     } catch (err) {
@@ -73,7 +77,8 @@
   $('cb-cancel').addEventListener('click', async () => {
     try {
       const { redirect } = await post(`/api/mock/hosted-page/${pageId}/cancel`);
-      if (redirect) window.location.assign(redirect);
+      if (embedded && !redirect) tellParent('close');
+      else if (redirect) window.location.assign(redirect);
       else showDone('Cancelled', 'Nothing was saved and nothing was charged.');
     } catch (err) { showError(err.message); }
   });
