@@ -1,13 +1,13 @@
 # Demo HR software: Chargebee hosted page demo
 
-A simulated demo with a neutral "Demo HR software" design. It is not affiliated with Breathe HR and does not copy its pages. It sends the visitor to **Chargebee's own hosted page** (full-page redirect) to add a payment method. Every page carries an always-visible banner: simulated demo, no real payment (test Chargebee site, test cards only), do not enter real personal or card data. No password is collected.
+A simulated demo with a neutral "Demo HR software" design. It is not affiliated with Breathe HR and does not copy its pages. The visitor picks the plan for the trial on the first screen and is redirected to **Chargebee's full-page hosted checkout** to complete the trial sign-up. Every page carries an always-visible banner: simulated demo, no real payment (test Chargebee site, test cards only), do not enter real personal or card data. No password is collected.
 
 | Step | URL | What happens |
 | --- | --- | --- |
-| 1. Sample sign-up | `/en-gb/sign-up` | Plan picker, optional referral code. The server creates a Chargebee customer, then a 14-day no-card trial subscription (`in_trial`). |
-| 2. Purchase step | `/account/setup_payment` | Summary of the sample trial. "Add payment method" calls the server, which creates a **hosted page**; the browser is redirected to it. |
-| 3. Chargebee hosted page | `https://<site>.chargebee.com/...` | Full-page Chargebee UI to add a card, wallet or direct debit. Mock mode serves a labelled, simulated page at `/mock-chargebee/pages/:id`. |
-| 4. Return | `/account/payment/return` -> `/account/thank-you` | Chargebee redirects back. The server re-reads the hosted page, subscription, customer and payment sources from the API and the thank-you page shows the resulting state. |
+| 1. Sample sign-up | `/en-gb/sign-up` | Plan picker, optional referral code, details. The server creates a **checkout hosted page** carrying the chosen item price and `trial_end` (now + 14 days). Nothing is created in Chargebee yet; the browser is redirected to the page URL. |
+| 2. Chargebee hosted checkout | `https://<site>.chargebee.com/...` | Full-page Chargebee checkout (no card, billing address only). On Subscribe, Chargebee creates the customer and the `in_trial` subscription. Mock mode serves a labelled, simulated page at `/mock-chargebee/pages/:id` that matches it. Cancel returns to `/en-gb/sign-up?checkout=cancelled` with a message and creates nothing. |
+| 3. Return | `/account/payment/return` -> `/account/thank-you` | The server reads the hosted page (id from the signed session, not the query), acknowledges it, and the thank-you page shows the live subscription, customer and payment sources. |
+| 4. Optional | "Add a payment method" on the thank-you page | Creates a `manage_payment_sources` hosted page, redirects to it, and returns to the thank-you page. |
 
 ## Run it
 
@@ -33,7 +33,7 @@ Config names (see `.env.example`): API key `BREATHE_DEMO_FULL_KEY`, falling back
 
 - Sessions are a signed (HMAC-SHA256), deflated cookie `bhr_demo_session` holding the sign-up, subscription and hosted page ids, so any invocation can read it. Nothing is kept in memory between requests. The signing key is derived from `SESSION_SECRET` if set, else from the API key, else a fixed key that is only used in mock mode.
 - Mock mode is stateless too: the simulated customer, subscription, hosted page and payment source live inside the same signed cookie.
-- Pretty URLs (`/en-gb/sign-up`, `/account/setup_payment`, `/account/thank-you`, `/mock-chargebee/pages/:id`) are rewrites to the static pages in `next.config.mjs`.
+- Pretty URLs (`/en-gb/sign-up`, `/account/thank-you`, `/mock-chargebee/pages/:id`) are rewrites to the static pages in `next.config.mjs`.
 - No password is collected, and the pages use a neutral design with a banner on every page stating it is a simulated demo.
 - Live mode refuses to run unless the Chargebee site name ends in `-test`.
 - Responses carry a strict CSP, `X-Frame-Options: DENY`, `nosniff` and a same-origin referrer policy.
@@ -42,12 +42,11 @@ Config names (see `.env.example`): API key `BREATHE_DEMO_FULL_KEY`, falling back
 
 ## How it maps to Chargebee
 
-1. `POST /api/signup` -> `POST /customers` (with `cf_referred_by` only if a referral code was entered) -> `POST /customers/{id}/subscription_for_items` with `trial_end` = now + 14 days.
-2. `POST /api/hosted-page` -> `POST /hosted_pages/manage_payment_sources` with `customer[id]` and `redirect_url=<origin>/account/payment/return`. Only the returned `url` goes to the browser; the API key never leaves the server.
-3. `GET /account/payment/return` -> `GET /hosted_pages/{id}` (id taken from the server-side session, never from the query string) -> redirect to the thank-you page.
-4. `GET /api/thank-you` -> `GET /subscriptions/{id}`, `GET /customers/{id}`, `GET /payment_sources?customer_id[is]=...`, `GET /hosted_pages/{id}`.
-
-**Why `manage_payment_sources`:** the subscription already exists in trial, so the visitor only needs to add a payment method. The alternative, `checkout_existing_for_items`, is a checkout that would take payment/activate the subscription. Adding a payment source leaves the trial running and Chargebee charges the saved method when it ends.
+1. `POST /api/signup` -> `GET /item_prices/{id}` -> `POST /hosted_pages/checkout_new_for_items` with `subscription_items`, `subscription[trial_end]`, prefilled `customer` (first and last name, email, company, phone, `cf_referred_by` only if a referral code was entered), `redirect_url=<origin>/account/payment/return` and `cancel_url=<origin>/en-gb/sign-up?checkout=cancelled`. Only the returned `url` goes to the browser; the API key never leaves the server. The employee-count answer only suggests a plan and is not sent; hosted checkout takes no `meta_data`, so `employee_band` and `how_heard` are no longer stored (the how-heard question was removed).
+2. Chargebee creates the customer and the trial subscription when the visitor completes the checkout page.
+3. `GET /account/payment/return` -> `GET /hosted_pages/{id}` (id from the signed session cookie) -> `POST /hosted_pages/{id}/acknowledge` -> customer and subscription ids are kept in the session -> redirect to the thank-you page.
+4. `GET /api/thank-you` -> `GET /hosted_pages/{id}`, `GET /subscriptions/{id}`, `GET /customers/{id}`, `GET /payment_sources?customer_id[is]=...`.
+5. Optional: `POST /api/hosted-page` -> `POST /hosted_pages/manage_payment_sources` with `customer[id]`, then the same return handler.
 
 **Referral code:** optional field on sign-up, trimmed, max 50 characters (client `maxlength` and server cap), stored on the customer as custom field `cf_referred_by`, sent only when non-empty.
 
@@ -57,7 +56,7 @@ Config names (see `.env.example`): API key `BREATHE_DEMO_FULL_KEY`, falling back
 | --- | --- | --- |
 | Payment UI | Chargebee.js Payment Components embedded in a page | Chargebee's hosted page, full-page redirect |
 | Browser needs | Publishable key + Chargebee.js | Nothing from Chargebee, only a redirect URL |
-| Server calls | `payment_intents`, `payment_sources/create_using_payment_intent` | `hosted_pages/manage_payment_sources`, `hosted_pages/{id}` |
+| Server calls | `payment_intents`, `payment_sources/create_using_payment_intent` | `hosted_pages/checkout_new_for_items`, `hosted_pages/manage_payment_sources`, `hosted_pages/{id}`, acknowledge |
 | Payment methods shown | Chosen by the app (`PAYMENT_METHODS`) | Decided by Chargebee from the site's gateway settings |
 | Look and feel | App page with embedded fields | Chargebee page, branded via Chargebee site settings |
 | Result | Callback in the browser, then attach payment source | Redirect back; server reads state from the API |
@@ -66,15 +65,15 @@ Removed here: the embedded component code, the mock Payment Component, payment i
 
 ## Verification
 
-- `npm run e2e` (server running in mock mode; set `BASE_URL`, needs Chrome, `CHROME_PATH` if not `/usr/local/bin/google-chrome`): sign-up with referral, redirect to the simulated hosted page, card decline then success, direct debit, Apple Pay, cancel, and thank-you assertions.
-- `npm run verify:live-hosted-page` (server in live mode): creates a test customer and trial through the app, generates a hosted page and checks it is a `*.chargebee.com` URL, then exercises the return handler. No payment is made.
-- `npm run walkthrough:live`: browser run to the real Chargebee page; it never enters card details.
+- `npm run e2e` (server running in mock mode; set `BASE_URL`, needs Chrome, `CHROME_PATH` if not `/usr/local/bin/google-chrome`): plan picker with referral, redirect to the simulated checkout, subscribe, thank-you (`in_trial`, acknowledged, no payment method), then add a card (decline then success), direct debit and Apple Pay from the optional button, a trial left without a card, and cancel at checkout.
+- `npm run verify:live-hosted-page` (server in live mode): submits the sign-up and checks the checkout URL is a `*.chargebee.com` page. Nothing is created in Chargebee until a visitor completes that page.
+- `npm run walkthrough:live`: browser run through the real Chargebee checkout. It completes the no-card trial (billing address only), so it creates a customer and trial on the test site; it never opens the add-payment-method page or enters card details.
 
 ## Chargebee site notes (observed on breathe-demo-test)
 
-- The hosted page is generated fine and opens as the site-branded "Add a payment method" page (it lands on the customer portal's add payment method page, `/portal/v2/payment_methods/add`).
+- The manage-payment-sources page opens as the site-branded "Add a payment method" page (customer portal, `/portal/v2/payment_methods/add`).
 - It currently offers **card only** (test card list). To offer **Apple Pay** and **direct debit** the site needs those enabled in Chargebee (gateway with Apple Pay on and domain verified; direct debit gateway such as GoCardless/Stripe with direct debit shown to customers; Smart Routing). The app already sets `allow_direct_debit=true` on new customers. This repo does not change site configuration.
-- `redirect_url` is accepted with any host on ports 80/443/8080/8443 at API level. What Chargebee does on the add-success screen with `redirect_url` has not been exercised, because no payment was made; the return handler works when visited directly and reports the hosted page as `created` with no payment source.
+- `redirect_url` and `cancel_url` are accepted with any host on ports 80/443/8080/8443 at API level.
 
 ## Layout
 

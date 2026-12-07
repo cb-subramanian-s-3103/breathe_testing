@@ -1,5 +1,6 @@
-// Live walkthrough up to (and not beyond) Chargebee's hosted page: sign-up form -> purchase step -> redirect.
-// It never enters card or bank details. Needs the server running in live mode.
+// Live walkthrough: sign-up form with plan picker -> Chargebee hosted checkout -> back to the thank-you page.
+// It completes the no-card trial checkout (billing address only) and never opens the add-payment-method page or enters card or bank details.
+// Needs the server running in live mode.
 // Usage: BASE_URL=http://localhost:8080 RECORD_DIR=/tmp/vid SHOTS_DIR=/tmp/shots node scripts/live-walkthrough.mjs
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -49,22 +50,42 @@ await type('#name', 'Shah & Co Ltd');
 await page.selectOption('#numberOfEmployees', '20');
 await click(page.locator('[data-testid="plan-breathe-core-starter"]'));
 await type('#contactNumber', '07700 900123');
-await page.selectOption('#howHeard', 'Search Engine');
 await type('#referredBy', 'FRIEND-2026');
 await click(page.locator('#terms'));
 await shot('live-01-signup-filled');
 await click(page.locator('#submit-btn'));
-await page.waitForURL('**/account/setup_payment');
-await page.waitForSelector('[data-testid="customer-id"]');
-await pause(900);
-assert.equal((await page.locator('[data-testid="sub-status"]').innerText()).toLowerCase(), 'in trial');
-await shot('live-02-purchase-step');
-await click(page.locator('[data-testid="add-payment-btn"]'));
 await page.waitForURL(/\.chargebee\.com\/(pages|portal)\//, { timeout: 30000 });
 await page.waitForLoadState('networkidle');
 await pause(2500);
-await shot('live-03-chargebee-hosted-page');
-console.log('reached', new URL(page.url()).origin + new URL(page.url()).pathname.slice(0, 18));
+await shot('live-02-chargebee-cart');
+await click(page.getByText('Proceed To Checkout'));
+await page.waitForLoadState('networkidle');
+await page.getByText('Billing Address').waitFor();
+await pause(1500);
+// Chargebee's checkout starts the trial without a payment method; only a billing address is asked for.
+await shot('live-03-chargebee-checkout-prefilled');
+const labels = ['First Name', 'Last Name', 'Address Line1', 'City', 'State'];
+const values = ['Priya', 'Shah', '1 High Street', 'Leeds', 'West Yorkshire'];
+for (let i = 0; i < labels.length; i += 1) {
+  const input = page.getByLabel(labels[i], { exact: true }).last();
+  await click(input);
+  await input.fill(values[i]);
+}
+await page.getByLabel('Country').selectOption({ label: 'United Kingdom' });
+await shot('live-04-chargebee-checkout-address');
+await click(page.getByRole('button', { name: 'Subscribe' }));
+await page.waitForURL('**/account/thank-you', { timeout: 60000 });
+await page.waitForSelector('[data-testid="thank-you"]:not([hidden])');
+await pause(1500);
+assert.equal((await page.locator('[data-testid="sub-status"]').innerText()).toLowerCase(), 'in trial');
+await shot('live-05-thank-you');
+console.log('thank-you:', (await page.locator('#result-kv').innerText()).replace(/\n+/g, ' | '));
+// Follow the "Add a payment method" button to Chargebee's page, then stop: nothing is entered there.
+await click(page.locator('[data-testid="retry-btn"]'));
+await page.waitForURL(/\.chargebee\.com\/portal\//, { timeout: 30000 });
+await page.waitForLoadState('networkidle');
+await pause(2500);
+await shot('live-06-chargebee-add-payment-method');
 const video = page.video();
 await context.close();
 if (video && RECORD_DIR) console.log('video:', await video.path());

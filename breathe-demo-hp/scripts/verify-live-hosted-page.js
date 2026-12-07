@@ -1,5 +1,6 @@
 // Live API check against a running server in live mode (no payment, no card details).
-// Creates a test customer + 14-day trial through the app, asks for a hosted page, and checks the URL is a Chargebee page.
+// Submits the sign-up through the app, which asks Chargebee for a hosted checkout page (checkout_new_for_items, 14-day trial)
+// and checks the URL is a Chargebee page. Nothing is created in Chargebee until a visitor completes that page.
 // Usage: BASE_URL=http://localhost:8080 node scripts/verify-live-hosted-page.js
 const BASE = process.env.BASE_URL || 'http://localhost:8080';
 let cookie = '';
@@ -25,22 +26,18 @@ async function call(path, options = {}) {
     body: {
       firstName: 'Hosted', lastName: 'PageCheck', email: `hp.check+${Date.now()}@example.co.uk`, name: 'HP Check Ltd',
       numberOfEmployees: '20', itemPriceId: planId, contactNumber: '07700900123',
-      howHeard: 'Search Engine', referredBy: 'verify-script', terms: true,
+      referredBy: 'verify-script', terms: true,
     },
   });
   if (signup.status !== 201) throw new Error(`signup failed: ${JSON.stringify(signup.body)}`);
-  console.log(`customer ${signup.body.customerId}, subscription ${signup.body.subscriptionId} (${signup.body.subscriptionStatus}), referral ${signup.body.referredBy}`);
-
-  const hp = await call('/api/hosted-page', { method: 'POST' });
-  if (hp.status !== 201) throw new Error(`hosted page failed: ${JSON.stringify(hp.body)}`);
-  const url = new URL(hp.body.url);
+  const url = new URL(signup.body.url);
   if (!url.hostname.endsWith('.chargebee.com')) throw new Error(`unexpected hosted page host ${url.hostname}`);
-  console.log(`hosted page ${hp.body.id.slice(0, 10)}... -> https://${url.hostname}${url.pathname.slice(0, 12)}... (expires ${new Date(hp.body.expiresAt * 1000).toISOString()})`);
-  console.log(`redirect_url sent to Chargebee: ${hp.body.redirectUrl}`);
+  console.log(`checkout hosted page ${signup.body.hostedPageId.slice(0, 10)}... -> https://${url.hostname}${url.pathname.slice(0, 12)}... (expires ${new Date(signup.body.expiresAt * 1000).toISOString()})`);
 
   const back = await call('/account/payment/return');
-  console.log(`return handler -> ${back.status} ${back.location}`);
+  console.log(`return handler (visitor never paid) -> ${back.status} ${back.location}`);
   const ty = (await call('/api/thank-you')).body;
-  console.log(`thank-you data: subscription ${ty.subscriptionStatus}, hosted page ${ty.hostedPage && ty.hostedPage.state}, payment source ${ty.paymentSource ? ty.paymentSource.type : 'none'}`);
-  console.log('LIVE HOSTED PAGE CHECK PASSED');
+  if (ty.completed) throw new Error('expected an incomplete checkout');
+  console.log(`thank-you data: completed=${ty.completed}, hosted page ${ty.hostedPage.type} is ${ty.hostedPage.state}`);
+  console.log('LIVE HOSTED CHECKOUT CHECK PASSED');
 })().catch((err) => { console.error(err.message); process.exit(1); });

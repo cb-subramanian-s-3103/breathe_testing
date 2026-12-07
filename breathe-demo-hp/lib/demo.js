@@ -38,9 +38,13 @@ export async function traced(config, sess, method, endpoint, fn) {
   }
 }
 
-export function requireSession(request) {
+// A session exists once a checkout page was created (hostedPageId); the customer id is only known after Chargebee
+// has completed the checkout, so routes that act on the customer ask for it explicitly.
+export function requireSession(request, { customer = false } = {}) {
   const sess = getSession(request);
-  if (!sess || !sess.customerId) throw new HttpError(401, 'No sign-up in progress. Please start a trial first.');
+  if (!sess || !sess.hostedPageId || (customer && !sess.customerId)) {
+    throw new HttpError(401, 'No sign-up in progress. Please start a trial first.');
+  }
   return sess;
 }
 

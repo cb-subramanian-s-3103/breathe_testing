@@ -17,28 +17,24 @@ export default function createLiveBilling(config) {
       };
     },
 
-    async createCustomer(input) {
-      const { customer } = await chargebee.customer.create({
-        first_name: input.firstName,
-        last_name: input.lastName,
-        email: input.email,
-        company: input.company,
-        phone: input.phone,
-        auto_collection: 'on',
-        allow_direct_debit: config.allowDirectDebit,
-        meta_data: input.metaData,
-        ...(input.referredBy ? { cf_referred_by: input.referredBy } : {}),
-      });
-      return customer;
-    },
-
-    async createTrialSubscription(customerId, { itemPriceId, quantity, trialEnd }) {
-      const { subscription } = await chargebee.subscription.createWithItems(customerId, {
+    // Hosted checkout for a new subscription (full page). Chargebee creates the customer and the trial subscription
+    // when the visitor completes the page; the details below only prefill it.
+    async createCheckoutPage({ customer, itemPriceId, quantity, trialEnd, redirectUrl, cancelUrl }) {
+      const { hosted_page } = await chargebee.hostedPage.checkoutNewForItems({
         subscription_items: [{ item_price_id: itemPriceId, quantity }],
-        trial_end: trialEnd,
-        auto_collection: 'on',
+        subscription: { trial_end: trialEnd },
+        customer: {
+          first_name: customer.firstName,
+          last_name: customer.lastName,
+          email: customer.email,
+          company: customer.company,
+          phone: customer.phone,
+          ...(customer.referredBy ? { cf_referred_by: customer.referredBy } : {}),
+        },
+        redirect_url: redirectUrl,
+        cancel_url: cancelUrl,
       });
-      return subscription;
+      return hosted_page;
     },
 
     async getSubscription(subscriptionId) {
@@ -51,7 +47,7 @@ export default function createLiveBilling(config) {
       return customer;
     },
 
-    // Full-page hosted page. Chargebee redirects the browser to redirectUrl when the visitor finishes or leaves the page.
+    // Full-page "add a payment method" page for an existing customer.
     async createManagePaymentSourcesPage({ customerId, redirectUrl }) {
       const { hosted_page } = await chargebee.hostedPage.managePaymentSources({
         customer: { id: customerId },
@@ -62,6 +58,11 @@ export default function createLiveBilling(config) {
 
     async retrieveHostedPage(hostedPageId) {
       const { hosted_page } = await chargebee.hostedPage.retrieve(hostedPageId);
+      return hosted_page;
+    },
+
+    async acknowledgeHostedPage(hostedPageId) {
+      const { hosted_page } = await chargebee.hostedPage.acknowledge(hostedPageId);
       return hosted_page;
     },
 

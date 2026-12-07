@@ -17,9 +17,25 @@
   <div class="cb-wrap">
     <div class="cb-notice" data-testid="mock-notice"><strong>Simulated page.</strong> Mock mode has no Chargebee credentials, so this page stands in for the full-page hosted page that live mode redirects to. Nothing is charged or stored.</div>
     <div class="cb-card">
-      <h1>Add a payment method</h1>
-      <p class="cb-sub">Simulated. Nothing is charged and nothing is stored.</p>
+      <h1 id="cb-title">Add a payment method</h1>
+      <p class="cb-sub" id="cb-subtitle">Simulated. Nothing is charged and nothing is stored.</p>
+      <div id="cb-summary" class="cb-summary" hidden data-testid="checkout-summary"></div>
       <div id="cb-error" class="cb-error" hidden></div>
+      <div id="cb-checkout" hidden data-testid="checkout-form">
+        <div class="cb-field"><label>Email</label><input id="cb-email" readonly></div>
+        <div class="cb-row">
+          <div class="cb-field"><label>First name</label><input id="cb-first" autocomplete="off"></div>
+          <div class="cb-field"><label>Last name</label><input id="cb-last" autocomplete="off"></div>
+        </div>
+        <div class="cb-field"><label>Address line 1</label><input id="cb-addr1" autocomplete="off"></div>
+        <div class="cb-row">
+          <div class="cb-field"><label>City</label><input id="cb-city" autocomplete="off"></div>
+          <div class="cb-field"><label>Zip (optional)</label><input id="cb-zip" autocomplete="off"></div>
+        </div>
+        <div class="cb-field"><label>Country</label><input id="cb-country" autocomplete="off" value="United Kingdom"></div>
+        <button class="cb-btn" id="cb-subscribe" type="button" data-testid="subscribe-btn">Subscribe (simulated)</button>
+      </div>
+      <div id="cb-methods">
       <div class="cb-tabs">
         <button class="cb-tab active" data-m="card" type="button">Card</button>
         <button class="cb-tab" data-m="apple_pay" type="button">Apple Pay</button>
@@ -46,6 +62,7 @@
         </div>
         <label style="font-size:13px"><input type="checkbox" id="cb-mandate"> I authorise Demo HR software to collect payments by Direct Debit (simulated).</label>
         <button class="cb-btn" id="cb-save-dd" type="button">Set up direct debit</button>
+      </div>
       </div>
       <button class="cb-link" id="cb-cancel" type="button">Cancel and go back</button>
     </div>

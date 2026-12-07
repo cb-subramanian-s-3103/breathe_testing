@@ -8,6 +8,10 @@
 
   Object.entries(cfg.employeeBands).forEach(([value, label]) => employees.add(new Option(label, value)));
   btn.textContent = `Start your ${cfg.trialDays}-day free trial`;
+  if (new URLSearchParams(location.search).get('checkout') === 'cancelled') {
+    errorBox.textContent = 'Checkout was cancelled, so your trial has not started and nothing has been charged. Pick a plan and try again.';
+    errorBox.hidden = false;
+  }
 
   const planList = document.getElementById('plan-list');
   const planNote = document.getElementById('plan-note');
@@ -97,14 +101,14 @@
     if (firstBad || !termsOk) { (firstBad || form.elements.terms).focus(); return; }
 
     btn.disabled = true;
-    btn.textContent = 'Creating your trial…';
+    btn.textContent = 'Taking you to Chargebee…';
     try {
       const body = Object.fromEntries(new FormData(form).entries());
       body.terms = termsOk;
       body.itemPriceId = planState.itemPriceId;
       body.referredBy = (body.referredBy || '').trim().slice(0, 50);
       const result = await Demo.api('/api/signup', { method: 'POST', body });
-      window.location.href = result.redirect;
+      window.location.assign(result.url);
     } catch (err) {
       if (err.fields) Object.entries(err.fields).forEach(([n, m]) => n === 'terms' ? termsLabel.classList.add('invalid') : setInvalid(n, true, m));
       errorBox.textContent = err.message;

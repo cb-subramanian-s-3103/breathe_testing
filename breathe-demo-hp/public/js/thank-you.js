@@ -1,6 +1,7 @@
 (async () => {
   const $ = (id) => document.getElementById(id);
   await Demo.loadConfig();
+  const e = Demo.esc;
 
   let s;
   try {
@@ -14,45 +15,70 @@
   }
 
   const titleCase = (t) => t.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  $('company-name').textContent = s.company || '';
+  $('avatar').textContent = `${(s.firstName || '?')[0]}${(s.lastName || '')[0] || ''}`.toUpperCase();
+  $('loading').hidden = true;
+  $('result').hidden = false;
+
+  const warn = (title, text) => {
+    $('tick').textContent = '!';
+    $('tick').style.background = '#ffe9b3';
+    $('tick').style.color = '#5b4300';
+    $('result-title').textContent = title;
+    $('result-text').textContent = text;
+  };
+  const row = (k, v, attrs = '') => `<dt>${k}</dt><dd ${attrs}>${v}</dd>`;
+
+  if (!s.completed) {
+    warn('Trial sign-up not completed', 'Chargebee has not recorded a finished checkout for this session, so no trial has been started and nothing was charged.');
+    $('result-kv').innerHTML = [
+      row('Plan chosen', e(s.plan ? s.plan.name : 'n/a')),
+      row('Checkout page', e(titleCase(s.hostedPage.state)), 'data-testid="hp-state"'),
+    ].join('');
+    $('back-btn').hidden = false;
+    Demo.renderTrace($('trace'), s.trace);
+    $('trace').open = true;
+    return;
+  }
+
   const ps = s.paymentSource;
   const label = !ps ? null
     : ps.type === 'card' ? `${titleCase(ps.brand || 'card')} ending ${ps.last4}`
     : ps.type === 'direct_debit' ? `Direct debit${ps.last4 ? ` ending ${ps.last4}` : ''}`
     : ps.type === 'apple_pay' ? 'Apple Pay' : titleCase(ps.type);
-
-  $('company-name').textContent = s.company;
-  $('avatar').textContent = `${s.firstName[0] || ''}${s.lastName[0] || ''}`.toUpperCase();
-  $('loading').hidden = true;
-  $('result').hidden = false;
-
   const status = s.subscriptionStatus.replace('_', ' ');
-  if (ps) {
-    $('result-title').textContent = 'Payment method added';
-    $('result-text').textContent = `Thanks ${s.firstName}. ${label} is now saved for your sample subscription. You'll only be charged when your trial ends on ${Demo.formatDate(s.trialEnd)}.`;
-  } else {
-    $('tick').innerHTML = '!';
-    $('tick').style.background = '#ffe9b3';
-    $('tick').style.color = '#5b4300';
-    $('result-title').textContent = 'No payment method added yet';
-    $('result-text').textContent = `Your free trial is still running until ${Demo.formatDate(s.trialEnd)}, but Chargebee has no payment method on file for you. Add one so the sample subscription carries on after the trial.`;
-    $('retry-btn').hidden = false;
-  }
 
-  const e = Demo.esc;
-  const row = (k, v, attrs = '') => `<dt>${k}</dt><dd ${attrs}>${v}</dd>`;
+  $('result-title').textContent = 'Your free trial has started';
+  $('result-text').textContent = ps
+    ? `Thanks ${s.firstName}. ${label} is saved for your sample subscription. You'll only be charged when your trial ends on ${Demo.formatDate(s.trialEnd)}.`
+    : `Thanks ${s.firstName}. Your trial runs until ${Demo.formatDate(s.trialEnd)}. No payment method is on file yet, so add one to keep the sample subscription going after the trial.`;
+  if (!ps) $('retry-btn').hidden = false;
+
   $('result-kv').innerHTML = [
     row('Plan', e(s.plan.name)),
-    row('Subscription status', `<span class="chip${ps ? ' green' : ''}" data-testid="sub-status">${e(status)}</span>`),
+    row('Subscription status', `<span class="chip green" data-testid="sub-status">${e(status)}</span>`),
     row('Trial ends', Demo.formatDate(s.trialEnd), 'data-testid="trial-end"'),
     s.nextBillingAt ? row('First charge', Demo.formatDate(s.nextBillingAt)) : '',
-    row('Payment method', e(label || 'None'), 'data-testid="pm-label"'),
+    row('Payment method', e(label || 'None yet'), 'data-testid="pm-label"'),
     ps ? row('Payment source', `<span class="mono">${e(ps.id)}</span>`) : '',
     row('Card status', s.cardStatus ? e(titleCase(s.cardStatus)) : 'n/a'),
-    s.hostedPage ? row('Hosted page', e(titleCase(s.hostedPage.state)), 'data-testid="hp-state"') : '',
+    row('Checkout page', e(titleCase(s.hostedPage.state)), 'data-testid="hp-state"'),
     s.referredBy ? row('Referral code', e(s.referredBy), 'data-testid="referral"') : '',
     row('Chargebee customer', `<span class="mono" data-testid="customer-id">${e(s.customerId)}</span>`),
     row('Chargebee subscription', `<span class="mono">${e(s.subscriptionId)}</span>`),
   ].join('');
+
+  $('retry-btn').addEventListener('click', async () => {
+    $('retry-btn').disabled = true;
+    try {
+      const page = await Demo.api('/api/hosted-page', { method: 'POST', body: {} });
+      window.location.assign(page.url);
+    } catch (err) {
+      $('error').textContent = err.message;
+      $('error').hidden = false;
+      $('retry-btn').disabled = false;
+    }
+  });
 
   Demo.renderTrace($('trace'), s.trace);
   $('trace').open = true;
