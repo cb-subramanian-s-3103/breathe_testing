@@ -1,0 +1,24 @@
+{
+  "name": "breathe-demo-components",
+  "version": "0.2.0",
+  "description": "Simulated HR-software sign-up demo using Chargebee.js Payment Components embedded in the payment page.",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "e2e": "node scripts/e2e-demo.mjs"
+  },
+  "dependencies": {
+    "chargebee": "^3.37.0",
+    "next": "^15.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo HR software | Payment demo (simulated)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/payment.css">
+</head>
+<body class="app">
+  <div class="demo-banner" id="demo-banner" data-testid="demo-banner" role="note">
+    <strong>SIMULATED DEMO</strong>
+    <span>Not affiliated with Breathe HR. No real payment is processed: test Chargebee site, test cards only. Do not enter real personal or card data.</span>
+    <span class="mode" id="demo-mode"></span>
+  </div>
+  <nav class="site-nav" aria-label="Main">
+    <span class="site-brand">Demo HR software</span>
+    <span class="site-links">
+      <a href="/en-gb/sign-up">Plans</a>
+      <a href="/payment-demo" aria-current="page">Payment demo</a>
+    </span>
+  </nav>
+
+  <main class="app-main">
+    <section class="card notice-card" id="no-trial" hidden data-testid="no-trial">
+      <h2>Start a trial first</h2>
+      <p>This page adds a payment method to the trial customer created in this browser. You have not created one yet.</p>
+      <a class="btn-secondary" href="/en-gb/sign-up">Choose a plan</a>
+    </section>
+
+    <div id="has-trial" hidden>
+      <div class="trial-bar" id="trial-bar">
+        <span id="trial-bar-text"></span>
+      </div>
+      <h1>Payment demo</h1>
+      <p class="lede">Add or replace the payment method on your trial, inside this page. Chargebee.js draws the card fields. Apple Pay and direct debit appear only when this test site's gateways have them enabled.</p>
+      <div class="grid">
+        <section class="card" id="pay-card" aria-labelledby="pay-title">
+          <h2 id="pay-title">Payment method</h2>
+          <div id="pay-error" class="alert" role="alert" hidden></div>
+          <div id="loading" class="loading">Loading secure payment form…</div>
+          <div id="payment-component" data-testid="payment-component"></div>
+          <p class="method-status" id="method-status" data-testid="method-status" hidden></p>
+          <button type="button" class="btn-primary" id="save-btn" hidden>Save payment method</button>
+          <p class="fineprint">You won't be charged today. Card and bank details are entered in Chargebee's secure fields and never reach this demo's server. Use test card details only.</p>
+        </section>
+        <section class="card success" id="success-card" hidden data-testid="success-card">
+          <div class="tick" aria-hidden="true">&#10003;</div>
+          <h2>Payment method added</h2>
+          <p id="success-text"></p>
+          <dl class="kv" id="success-kv"></dl>
+          <a class="btn-secondary" href="/en-gb/sign-up">Start another sample trial</a>
+        </section>
+        <aside class="card summary" aria-labelledby="sum-title">
+          <h2 id="sum-title">Your trial</h2>
+          <dl class="kv" id="plan-kv"></dl>
+          <hr>
+          <dl class="kv total" id="total-kv"></dl>
+        </aside>
+      </div>
+      <details class="trace" id="trace" hidden></details>
+    </div>
+  </main>
+  <script src="/js/common.js"></script>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo HR software | Plans and free trial (simulated)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/signup.css">
+</head>
+<body class="signup">
+  <div class="demo-banner" id="demo-banner" data-testid="demo-banner" role="note">
+    <strong>SIMULATED DEMO</strong>
+    <span>Not affiliated with Breathe HR. No real payment is processed: test Chargebee site, test cards only. Do not enter real personal or card data.</span>
+    <span class="mode" id="demo-mode"></span>
+  </div>
+
+  <nav class="site-nav" aria-label="Main">
+    <span class="site-brand">Demo HR software</span>
+    <span class="site-links">
+      <a href="/en-gb/sign-up" aria-current="page">Plans</a>
+      <a href="/payment-demo" data-testid="nav-payment-demo">Payment demo</a>
+    </span>
+  </nav>
+
+  <header class="landing-hero">
+    <p class="product">Demo HR software</p>
+    <h1>Pick a plan and try it free for <span id="trial-days">14</span> days</h1>
+    <p class="sub">Plans scale with the size of your team. Choose one, then start your trial: the next screen collects your details and this demo creates the trial with the Chargebee API. You stay in the app, and no payment is taken today.</p>
+    <div class="period-toggle" role="radiogroup" aria-label="Billing period" data-testid="period-toggle">
+      <button type="button" class="period-btn active" data-period="month" role="radio" aria-checked="true">Monthly</button>
+      <button type="button" class="period-btn" data-period="year" role="radio" aria-checked="false">Annual <span class="save-hint" id="save-hint"></span></button>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <form id="signup-form" novalidate>
+      <div id="form-error" class="form-banner-error" role="alert" hidden></div>
+
+      <fieldset class="plan-grid" id="plan-grid" data-testid="plan-grid">
+        <legend class="sr-only">Choose a plan</legend>
+      </fieldset>
+
+      <p class="plan-note" id="plan-note"></p>
+
+      <details class="core-list" data-testid="core-features">
+        <summary id="core-summary">What is in the core suite?</summary>
+        <ul id="core-items"></ul>
+      </details>
+
+      <div class="action-bar" id="action-bar">
+        <div class="action-summary" id="selection-summary" data-testid="selection-summary" aria-live="polite"></div>
+        <label class="terms" id="terms-label">
+          <input type="checkbox" id="terms" name="terms">
+          <span>I understand this is a simulated demo: no account is created and no real payment is taken.</span>
+        </label>
+        <button type="submit" class="btn-primary" id="submit-btn" data-testid="start-trial">Start trial</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/signup.js"></script>
+</body>
+</html>

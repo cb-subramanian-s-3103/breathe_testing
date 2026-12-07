@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo HR software | Trial details (simulated)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/signup.css">
+</head>
+<body class="signup">
+  <div class="demo-banner" id="demo-banner" data-testid="demo-banner" role="note">
+    <strong>SIMULATED DEMO</strong>
+    <span>Not affiliated with Breathe HR. No real payment is processed: test Chargebee site, test cards only. Do not enter real personal or card data.</span>
+    <span class="mode" id="demo-mode"></span>
+  </div>
+  <nav class="site-nav" aria-label="Main">
+    <span class="site-brand">Demo HR software</span>
+    <span class="site-links">
+      <a href="/en-gb/sign-up">Plans</a>
+      <a href="/payment-demo" data-testid="nav-payment-demo">Payment demo</a>
+    </span>
+  </nav>
+  <main class="trial-wrap">
+    <section class="trial-card" id="details-card">
+      <h1>Your trial details</h1>
+      <p class="sub">These details are sent to the Chargebee API to create the customer and a 14-day trial. No payment method is taken, and you stay on this page.</p>
+      <p class="chosen" id="chosen-plan" data-testid="chosen-plan"></p>
+      <div id="form-error" class="form-banner-error" role="alert" hidden></div>
+      <form id="details-form" novalidate>
+        <div class="form-row">
+          <div class="form-group" data-field="firstName"><label for="firstName">First name</label><input id="firstName" name="firstName" autocomplete="off"><div class="form-error"></div></div>
+          <div class="form-group" data-field="lastName"><label for="lastName">Last name</label><input id="lastName" name="lastName" autocomplete="off"><div class="form-error"></div></div>
+        </div>
+        <div class="form-group" data-field="company"><label for="company">Company</label><input id="company" name="company" autocomplete="off"><div class="form-error"></div></div>
+        <div class="form-group" data-field="email"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="off"><div class="form-error"></div></div>
+        <div class="form-group" data-field="phone"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="off"><div class="form-error"></div></div>
+        <button type="submit" class="btn-primary" id="submit-btn" data-testid="create-trial">Create trial</button>
+      </form>
+    </section>
+    <section class="trial-card" id="confirm-card" hidden data-testid="trial-created">
+      <div class="tick" aria-hidden="true">&#10003;</div>
+      <h1>Your free trial has started</h1>
+      <p class="sub" id="confirm-text"></p>
+      <div class="confirm-kv" id="confirm-kv"></div>
+      <a class="btn-primary" href="/payment-demo" data-testid="go-payment" style="display:grid;place-items:center;text-decoration:none;margin-top:18px">Add a payment method</a>
+    </section>
+  </main>
+  <script src="/js/common.js"></script>
+  <script src="/js/trial.js"></script>
+</body>
+</html>
