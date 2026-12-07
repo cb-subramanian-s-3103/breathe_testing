@@ -20,10 +20,6 @@
 
   document.getElementById('trial-days').textContent = cfg.trialDays;
   btn.textContent = 'Start trial';
-  if (new URLSearchParams(location.search).get('checkout') === 'cancelled') {
-    errorBox.textContent = 'Checkout was cancelled, so your trial has not started and nothing has been charged. Pick a plan and try again.';
-    errorBox.hidden = false;
-  }
 
   const state = {
     period: 'month',
@@ -117,6 +113,25 @@
 
   form.elements.terms.addEventListener('change', () => termsLabel.classList.toggle('invalid', !form.elements.terms.checked));
 
+  const embed = document.getElementById('checkout-embed');
+  const frame = document.getElementById('checkout-frame');
+  const showCancelled = () => {
+    errorBox.textContent = 'Checkout was cancelled, so your trial has not started and nothing has been charged. Pick a plan and try again.';
+    errorBox.hidden = false;
+  };
+  if (new URLSearchParams(location.search).get('checkout') === 'cancelled') showCancelled();
+  window.addEventListener('message', (ev) => {
+    if (ev.origin !== location.origin || !ev.data || ev.data.source !== 'mock-chargebee' || ev.data.event !== 'cancelled') return;
+    if (frame.contentWindow && ev.source !== frame.contentWindow) return;
+    showCancelled();
+  });
+  document.getElementById('checkout-close').addEventListener('click', () => {
+    embed.hidden = true;
+    frame.src = 'about:blank';
+    btn.disabled = false;
+    btn.textContent = 'Start trial';
+  });
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     errorBox.hidden = true;
@@ -126,17 +141,20 @@
     if (!termsOk) { form.elements.terms.focus(); return; }
 
     btn.disabled = true;
-    btn.textContent = 'Taking you to Chargebee…';
+    btn.textContent = 'Opening checkout…';
     try {
       const body = { itemPriceId: current().prices[state.period].itemPriceId, terms: termsOk };
       const result = await Demo.api('/api/signup', { method: 'POST', body });
-      window.location.assign(result.url);
+      const src = result.url.startsWith('/') ? `${result.url}${result.url.includes('?') ? '&' : '?'}embed=1` : result.url;
+      frame.src = src;
+      embed.hidden = false;
+      embed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      btn.textContent = 'Checkout open';
     } catch (err) {
       errorBox.textContent = err.message;
       errorBox.hidden = false;
       btn.disabled = false;
       btn.textContent = 'Start trial';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   });
 })();

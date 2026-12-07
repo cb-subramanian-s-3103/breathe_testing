@@ -77,7 +77,10 @@
   $('cb-cancel').addEventListener('click', async () => {
     try {
       const { redirect } = await post(`/api/mock/hosted-page/${pageId}/cancel`);
-      if (embedded && !redirect) tellParent('close');
+      if (embedded && info && info.type === 'checkout_new') {
+        tellParent('cancelled');
+        showDone('Cancelled', 'Nothing was saved and nothing was charged.');
+      } else if (embedded && !redirect) tellParent('close');
       else if (redirect) window.location.assign(redirect);
       else showDone('Cancelled', 'Nothing was saved and nothing was charged.');
     } catch (err) { showError(err.message); }

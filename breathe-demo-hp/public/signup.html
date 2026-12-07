@@ -26,7 +26,7 @@
   <header class="landing-hero">
     <p class="product">Demo HR software</p>
     <h1>Pick a plan and try it free for <span id="trial-days">14</span> days</h1>
-    <p class="sub">Plans scale with the size of your team. Choose one, then start your trial: you will be sent to Chargebee's full-page hosted checkout, which collects your details. No payment is taken today.</p>
+    <p class="sub">Plans scale with the size of your team. Choose one, then start your trial: Chargebee's hosted checkout opens on this page and collects your details. No payment is taken today.</p>
     <div class="period-toggle" role="radiogroup" aria-label="Billing period" data-testid="period-toggle">
       <button type="button" class="period-btn active" data-period="month" role="radio" aria-checked="true">Monthly</button>
       <button type="button" class="period-btn" data-period="year" role="radio" aria-checked="false">Annual <span class="save-hint" id="save-hint"></span></button>
@@ -40,6 +40,15 @@
       <fieldset class="plan-grid" id="plan-grid" data-testid="plan-grid">
         <legend class="sr-only">Choose a plan</legend>
       </fieldset>
+
+      <section class="checkout-embed" id="checkout-embed" hidden data-testid="checkout-embed">
+        <div class="checkout-embed-head">
+          <h2>Chargebee checkout</h2>
+          <button type="button" class="checkout-embed-close" id="checkout-close" data-testid="checkout-close">Close</button>
+        </div>
+        <p class="checkout-embed-note">This is Chargebee's hosted checkout, shown here on the plan page. It does not open a new tab.</p>
+        <iframe id="checkout-frame" data-testid="checkout-frame" title="Chargebee hosted checkout"></iframe>
+      </section>
 
       <p class="plan-note" id="plan-note"></p>
 

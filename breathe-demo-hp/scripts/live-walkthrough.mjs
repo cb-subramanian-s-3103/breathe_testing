@@ -47,30 +47,32 @@ await click(page.locator('[data-testid="plan-breathe-core-starter"] input[type="
 await click(page.locator('#terms'));
 await shot('live-01-landing-selected');
 await click(page.locator('#submit-btn'));
-await page.waitForURL(/\.chargebee\.com\/(pages|portal)\//, { timeout: 30000 });
-await page.waitForLoadState('networkidle');
+await page.waitForSelector('iframe[data-testid="checkout-frame"][src*=".chargebee.com/"]', { timeout: 30000 });
+assert.match(page.url(), /\/en-gb\/sign-up$/, 'the plan page stays open');
+assert.ok(await page.locator('#plan-grid').isVisible(), 'the plan grid stays visible');
+const checkout = page.frameLocator('[data-testid="checkout-frame"]');
+await checkout.getByText('Proceed To Checkout').waitFor({ timeout: 30000 });
 await pause(2500);
 await shot('live-02-chargebee-cart');
-await click(page.getByText('Proceed To Checkout'));
-await page.waitForLoadState('networkidle');
-await page.getByText('Billing Address').waitFor();
+await click(checkout.getByText('Proceed To Checkout'));
+await checkout.getByText('Billing Address').waitFor({ timeout: 30000 });
 await pause(1500);
 // Chargebee's checkout starts the trial without a payment method; only a billing address is asked for.
 await shot('live-03-chargebee-checkout');
 const labels = ['First Name', 'Last Name', 'Email (optional)', 'Address Line1', 'City', 'State'];
 const values = ['Priya', 'Shah', `priya.shah+${Date.now()}@example.co.uk`, '1 High Street', 'Leeds', 'West Yorkshire'];
 for (let i = 0; i < labels.length; i += 1) {
-  const input = page.getByLabel(labels[i], { exact: true }).last();
+  const input = checkout.getByLabel(labels[i], { exact: true }).last();
   await click(input);
   await input.fill(values[i]);
 }
-await page.getByLabel('Country').selectOption({ label: 'United Kingdom' });
+await checkout.getByLabel('Country').selectOption({ label: 'United Kingdom' });
 await shot('live-04-chargebee-checkout-address');
-await click(page.getByRole('button', { name: 'Subscribe' }));
-await pause(6000);
-assert.match(page.url(), /\.chargebee\.com\//, 'the visitor stays on Chargebee after checkout');
+await click(checkout.getByRole('button', { name: 'Subscribe' }));
+await checkout.getByText('Thank you for your order').waitFor({ timeout: 60000 });
+assert.match(page.url(), /\/en-gb\/sign-up$/, 'the confirmation stays inside the checkout iframe');
 await shot('live-05-chargebee-confirmation');
-console.log('after checkout, still on:', new URL(page.url()).hostname);
+console.log('after checkout, plan page still open:', new URL(page.url()).pathname);
 await page.goto(`${BASE}/en-gb/sign-up`);
 await page.waitForSelector('.plan-col');
 await click(page.locator('[data-testid="nav-payment-demo"]'));

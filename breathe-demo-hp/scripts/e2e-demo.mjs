@@ -76,11 +76,19 @@ async function signUp(n, planId = 'breathe-core-pro', period = 'month') {
   assert.ok((await page.locator('[data-testid="selection-summary"]').innerText()).includes(`Demo HR ${planId.replace('breathe-core-', '').replace(/^./, (c) => c.toUpperCase())}`));
   await click(page.locator('#terms'));
   await shot(`${n}-04-landing-selected`);
+  await page.evaluate(() => { window.__noNavigation = true; });
+  const here = page.url();
   await click(page.locator('#submit-btn'));
-  await page.waitForURL('**/mock-chargebee/pages/*');
-  assert.ok(await page.locator('[data-testid="mock-notice"]').isVisible(), 'mock hosted page should be labelled simulated');
-  await page.waitForSelector('[data-testid="checkout-summary"]:not([hidden])');
-  const summary = await page.locator('[data-testid="checkout-summary"]').innerText();
+  await page.waitForSelector('[data-testid="checkout-frame"]');
+  const checkout = checkoutFrame();
+  await checkout.locator('[data-testid="checkout-form"]').waitFor();
+  assert.match(await page.locator('[data-testid="checkout-frame"]').getAttribute('src'), /\/mock-chargebee\/pages\//, 'the iframe is the simulated hosted checkout');
+  assert.equal(page.url(), here, 'the plan page does not navigate away');
+  assert.equal(await page.evaluate(() => window.__noNavigation === true), true, 'no full navigation');
+  assert.ok(await page.locator('#plan-grid').isVisible(), 'the plan grid stays on the page');
+  assert.ok(await page.locator('[data-testid="demo-banner"]').isVisible(), 'the banner stays visible');
+  await checkout.locator('[data-testid="checkout-summary"]').waitFor();
+  const summary = await checkout.locator('[data-testid="checkout-summary"]').innerText();
   const expected = { 'breathe-core-pro': ['Pro', '£175.00 / month'], 'breathe-core-micro': ['Micro', '£245.00 / year'], 'breathe-core-plus': ['Plus', '£579.00 / month'] }[planId];
   assert.ok(summary.includes(expected[0]) && summary.includes(expected[1]), `checkout should show ${expected.join(' ')}, got: ${summary}`);
   assert.ok(summary.includes('£0.00'), 'nothing due today');
@@ -88,17 +96,20 @@ async function signUp(n, planId = 'breathe-core-pro', period = 'month') {
   await shot(`${n}-05-chargebee-checkout`);
 }
 
+const checkoutFrame = () => page.frameLocator('[data-testid="checkout-frame"]');
+
 async function subscribeOnCheckout(n) {
   const email = `priya.shah+${Date.now()}@example.co.uk`;
-  await type('#cb-email', email);
-  await type('#cb-first', 'Priya');
-  await type('#cb-last', 'Shah');
-  await type('#cb-bfirst', 'Priya');
-  await type('#cb-blast', 'Shah');
-  await type('#cb-addr1', '1 High Street');
-  await type('#cb-city', 'Leeds');
-  await type('#cb-state', 'West Yorkshire');
-  await click(page.locator('[data-testid="subscribe-btn"]'));
+  const checkout = checkoutFrame();
+  await type('#cb-email', email, checkout);
+  await type('#cb-first', 'Priya', checkout);
+  await type('#cb-last', 'Shah', checkout);
+  await type('#cb-bfirst', 'Priya', checkout);
+  await type('#cb-blast', 'Shah', checkout);
+  await type('#cb-addr1', '1 High Street', checkout);
+  await type('#cb-city', 'Leeds', checkout);
+  await type('#cb-state', 'West Yorkshire', checkout);
+  await click(checkout.locator('[data-testid="subscribe-btn"]'));
   await stayedOnChargebee('Your free trial has started');
   await shot(`${n}-06-chargebee-confirmation`);
   await openPaymentDemo();
@@ -111,11 +122,13 @@ async function subscribeOnCheckout(n) {
 }
 
 async function stayedOnChargebee(title) {
-  await page.waitForSelector('[data-testid="cb-confirmation"]:not([hidden])');
-  assert.match(page.url(), /\/mock-chargebee\/pages\//, 'the visitor stays on the Chargebee page');
-  assert.ok((await page.locator('[data-testid="cb-confirmation"]').innerText()).includes(title));
+  const confirmation = checkoutFrame().locator('[data-testid="cb-confirmation"]');
+  await confirmation.waitFor();
+  assert.match(page.url(), /\/en-gb\/sign-up$/, 'the plan page stays open behind the checkout iframe');
+  assert.ok((await confirmation.innerText()).includes(title));
+  assert.ok(await page.locator('#plan-grid').isVisible(), 'the plan grid is still on the page');
   await pause(1200);
-  assert.match(page.url(), /\/mock-chargebee\/pages\//, 'no redirect back to the app');
+  assert.match(page.url(), /\/en-gb\/sign-up$/, 'the checkout iframe does not navigate the plan page');
 }
 
 async function openPaymentDemo() {
@@ -202,9 +215,10 @@ async function addApplePay() {
 }
 
 async function cancelOnHostedPage() {
-  await click(page.locator('#cb-cancel'));
-  await page.waitForURL('**/en-gb/sign-up?checkout=cancelled');
+  const here = page.url();
+  await click(checkoutFrame().locator('#cb-cancel'));
   await page.waitForSelector('#form-error:not([hidden])');
+  assert.equal(page.url(), here, 'cancelling the checkout does not leave the plan page');
   assert.match(await page.locator('#form-error').innerText(), /cancelled/i);
   await pause(500);
   await shot('cancelled-back-on-signup');

@@ -29,6 +29,9 @@ const paymentDemoCsp = [
   "base-uri 'none'",
 ];
 const mockPageCsp = baseCsp.map((d) => (d.startsWith('frame-ancestors') ? "frame-ancestors 'self'" : d));
+// The plan page frames Chargebee's hosted checkout (and, in mock mode, this app's simulated page). It does not load
+// Chargebee.js; that stays on /payment-demo.
+const planPageCsp = baseCsp.map((d) => (d.startsWith('frame-ancestors') ? "frame-src 'self' https://*.chargebee.com" : d)).concat(["frame-ancestors 'none'"]);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -45,6 +48,14 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           { key: 'Content-Security-Policy', value: csp(baseCsp) },
         ],
+      },
+      {
+        source: '/',
+        headers: [{ key: 'Content-Security-Policy', value: csp(planPageCsp) }],
+      },
+      {
+        source: '/en-gb/sign-up',
+        headers: [{ key: 'Content-Security-Policy', value: csp(planPageCsp) }],
       },
       {
         source: '/payment-demo',
