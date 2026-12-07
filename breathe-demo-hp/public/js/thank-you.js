@@ -68,7 +68,6 @@
     ps ? row('Payment source', `<span class="mono">${e(ps.id)}</span>`) : '',
     row('Card status', s.cardStatus ? e(titleCase(s.cardStatus)) : 'n/a'),
     row('Checkout page', e(titleCase(s.hostedPage.state)), 'data-testid="hp-state"'),
-    c.referredBy ? row('Referral code', e(c.referredBy), 'data-testid="referral"') : '',
     row('Chargebee customer', `<span class="mono" data-testid="customer-id">${e(s.customerId)}</span>`),
     row('Chargebee subscription', `<span class="mono">${e(s.subscriptionId)}</span>`),
   ].join('');

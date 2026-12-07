@@ -33,7 +33,6 @@ export const GET = handle(async (request) => {
       lastName: customer.last_name || null,
       company: customer.company || null,
       phone: customer.phone || null,
-      referredBy: customer.cf_referred_by || null,
     },
     hostedPage,
     paymentSource: primary && describePaymentSource(primary),

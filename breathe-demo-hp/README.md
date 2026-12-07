@@ -4,7 +4,7 @@ A simulated demo with a neutral "Demo HR software" design. It is not affiliated 
 
 | Step | URL | What happens |
 | --- | --- | --- |
-| 1. Landing page | `/` and `/en-gb/sign-up` | A feature comparison with one column per plan (six employee bands: price, employee range, included HR users, features, optional add-on prices), a radio per plan (Regular is pre-selected), a monthly/annual toggle, a terms confirmation and a **Start trial** button. Only the plan is asked for. No name, company, email, phone or referral code. The server creates a **checkout hosted page** carrying the chosen item price and `trial_end` (now + 14 days). Nothing is created in Chargebee yet; the browser is redirected to the page URL. |
+| 1. Landing page | `/` and `/en-gb/sign-up` | A feature comparison with one column per plan (six employee bands: price, employee range, included HR users, features, optional add-on prices), a radio per plan (Regular is pre-selected), a monthly/annual toggle, a terms confirmation and a **Start trial** button. Only the plan is asked for. No name, company, email or phone. The server creates a **checkout hosted page** carrying the chosen item price and `trial_end` (now + 14 days). Nothing is created in Chargebee yet; the browser is redirected to the page URL. |
 | 2. Chargebee hosted checkout | `https://<site>.chargebee.com/...` | Full-page Chargebee checkout (collects email, optional names and a billing address; no card). On Subscribe, Chargebee creates the customer and the `in_trial` subscription. Mock mode serves a labelled, simulated page at `/mock-chargebee/pages/:id` that matches it. Cancel returns to `/en-gb/sign-up?checkout=cancelled` with a message and creates nothing. |
 | 3. Return | `/account/payment/return` -> `/account/thank-you` | The server reads the hosted page (id from the signed session, not the query), acknowledges it, and the thank-you page shows the live subscription, the customer details Chargebee collected (email, names) and payment sources. |
 | 4. Optional | "Add a payment method" on the thank-you page | Creates a `manage_payment_sources` hosted page, redirects to it, and returns to the thank-you page. |
@@ -42,13 +42,11 @@ Config names (see `.env.example`): API key `BREATHE_DEMO_FULL_KEY`, falling back
 
 ## How it maps to Chargebee
 
-1. `POST /api/signup` (body: plan item price id and the demo confirmation only) -> `GET /item_prices/{id}` -> `POST /hosted_pages/checkout_new_for_items` with `subscription_items`, `subscription[trial_end]`, `redirect_url=<origin>/account/payment/return` and `cancel_url=<origin>/en-gb/sign-up?checkout=cancelled`. No customer details and no `cf_referred_by` are sent. Only the returned `url` goes to the browser; the API key never leaves the server.
+1. `POST /api/signup` (body: plan item price id and the demo confirmation only) -> `GET /item_prices/{id}` -> `POST /hosted_pages/checkout_new_for_items` with `subscription_items`, `subscription[trial_end]`, `redirect_url=<origin>/account/payment/return` and `cancel_url=<origin>/en-gb/sign-up?checkout=cancelled`. No customer details are sent. Only the returned `url` goes to the browser; the API key never leaves the server.
 2. Chargebee creates the customer and the trial subscription when the visitor completes the checkout page.
 3. `GET /account/payment/return` -> `GET /hosted_pages/{id}` (id from the signed session cookie) -> `POST /hosted_pages/{id}/acknowledge` -> customer and subscription ids are kept in the session -> redirect to the thank-you page.
 4. `GET /api/thank-you` -> `GET /hosted_pages/{id}`, `GET /subscriptions/{id}`, `GET /customers/{id}`, `GET /payment_sources?customer_id[is]=...`.
 5. Optional: `POST /api/hosted-page` -> `POST /hosted_pages/manage_payment_sources` with `customer[id]`, then the same return handler.
-
-**Referral code (limitation):** the first screen no longer asks for it, and the hosted checkout takes no `meta_data`. Checked on `breathe-demo-test`: the live checkout page shows only Email, First/Last name (optional), Billing Address and a coupon code box, so there is no field that can store a referral code as `cf_referred_by` on the customer. Collecting it in the checkout would need that custom field to be enabled for Chargebee's hosted checkout in the site's settings, which this repo does not change. The thank-you page shows a Referral code row only if the customer already has `cf_referred_by` set. Company and phone are likewise no longer collected.
 
 ## Difference from the components version
 

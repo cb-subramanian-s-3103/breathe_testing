@@ -46,7 +46,7 @@ async function signUp(n, planId = 'breathe-core-pro', period = 'month') {
   await page.waitForSelector('.plan-col');
   await pause(600);
   await shot(`${n}-01-landing`);
-  for (const gone of ['#firstName', '#lastName', '#email', '#name', '#contactNumber', '#referredBy', '#password', '#numberOfEmployees']) {
+  for (const gone of ['#firstName', '#lastName', '#email', '#name', '#contactNumber', '#password', '#numberOfEmployees']) {
     assert.equal(await page.locator(gone).count(), 0, `first screen must not ask for ${gone}`);
   }
   assert.equal(await page.locator('.plan-col').count(), 6, 'one column per plan');
@@ -188,7 +188,6 @@ for (const [name, run, planId, period] of scenarios) {
   await run();
   await pause(900);
   if (name !== 'cancelled') {
-    assert.equal(await page.locator('[data-testid="referral"]').count(), 0, 'the hosted checkout does not collect a referral code');
     await shot(`${name}-final`);
   }
   console.log(`  ok: ${name}`);
