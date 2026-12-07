@@ -1,0 +1,26 @@
+{
+  "name": "breathe-demo-hp",
+  "version": "0.2.0",
+  "description": "Breathe HR x Chargebee demo using Chargebee hosted pages (full-page redirect) instead of embedded payment components.",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 8080",
+    "build": "next build",
+    "start": "next start -p 8080",
+    "e2e": "node scripts/e2e-demo.mjs",
+    "verify:live-hosted-page": "node scripts/verify-live-hosted-page.js",
+    "walkthrough:live": "node scripts/live-walkthrough.mjs"
+  },
+  "dependencies": {
+    "chargebee": "^3.37.0",
+    "next": "^15.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}

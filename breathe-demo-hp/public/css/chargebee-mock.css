@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+body.cb { background: #f5f7fa; font-family: Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1c2430; min-height: 100vh; }
+.cb-top { background: #fff; border-bottom: 1px solid #e3e8ef; height: 56px; display: flex; align-items: center; justify-content: center; font-weight: 600; letter-spacing: .02em; color: #3a4a63; }
+.cb-top span { color: #ff6d2e; margin-right: 8px; }
+.cb-wrap { max-width: 520px; margin: 28px auto; padding: 0 16px; }
+.cb-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; padding: 26px; box-shadow: 0 2px 8px rgba(20,40,80,.06); }
+.cb-card h1 { font-size: 20px; margin: 0 0 4px; }
+.cb-sub { color: #66758a; font-size: 14px; margin: 0 0 18px; }
+.cb-notice { background: #fff6e0; border: 1px solid #f0d58a; color: #5b4300; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 16px; }
+.cb-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.cb-tab { flex: 1; padding: 10px; border: 1px solid #cfd8e3; border-radius: 8px; background: #fff; cursor: pointer; font: 500 14px inherit; color: #3a4a63; }
+.cb-tab.active { border-color: #ff6d2e; background: #fff4ee; color: #b8420f; }
+.cb-pane { display: none; }
+.cb-pane.active { display: block; }
+.cb-field { margin-bottom: 12px; }
+.cb-field label { display: block; font-size: 12px; color: #66758a; margin-bottom: 4px; }
+.cb-field input { width: 100%; padding: 10px; border: 1px solid #cfd8e3; border-radius: 6px; font-size: 15px; }
+.cb-row { display: flex; gap: 12px; }
+.cb-btn { width: 100%; padding: 12px; border: 0; border-radius: 6px; background: #ff6d2e; color: #fff; font: 600 15px inherit; cursor: pointer; margin-top: 6px; }
+.cb-btn:disabled { opacity: .6; }
+.cb-btn.apple { background: #000; }
+.cb-link { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: #66758a; background: none; border: 0; cursor: pointer; width: 100%; }
+.cb-error { background: #fde8e8; color: #a11; border-radius: 6px; padding: 8px 10px; font-size: 13px; margin-bottom: 12px; }
+.cb-foot { text-align: center; font-size: 12px; color: #8696ab; margin-top: 16px; }
+.cb-row .cb-field { flex: 1; min-width: 0; }

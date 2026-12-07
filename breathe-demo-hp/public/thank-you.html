@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thank you | Breathe (Chargebee hosted pages demo)</title>
+  <link rel="icon" href="/assets/breathe-logo.svg">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/payment.css">
+</head>
+<body class="app">
+  <header class="app-header">
+    <img src="/assets/breathe-logo.svg" alt="Breathe" height="28">
+    <div class="app-user"><span id="company-name">&nbsp;</span><span class="avatar" id="avatar">?</span></div>
+  </header>
+
+  <main class="app-main thanks">
+    <div id="loading" class="loading">Checking your subscription with Chargebee…</div>
+    <div id="error" class="alert" role="alert" hidden></div>
+
+    <section class="card success" id="result" hidden data-testid="thank-you">
+      <div class="tick" id="tick" aria-hidden="true">&#10003;</div>
+      <h2 id="result-title"></h2>
+      <p id="result-text"></p>
+      <dl class="kv" id="result-kv"></dl>
+      <div class="btn-row">
+        <a class="btn-primary" id="retry-btn" href="/account/setup_payment" hidden data-testid="retry-btn">Add a payment method</a>
+        <a class="btn-secondary" href="/en-gb/sign-up">Start another demo sign-up</a>
+      </div>
+    </section>
+
+    <details class="trace" id="trace" hidden></details>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/thank-you.js"></script>
+</body>
+</html>

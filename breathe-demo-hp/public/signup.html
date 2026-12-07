@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start your free trial | Breathe (Chargebee hosted pages demo)</title>
+  <link rel="icon" href="/assets/breathe-logo.svg">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/signup.css">
+</head>
+<body class="signup">
+  <main class="signup-wrap">
+    <section class="signup-card">
+      <h1>Get started in one simple step</h1>
+      <p class="sub">Does your organisation already use Breathe? <a href="#" onclick="return false">Click here.</a></p>
+
+      <form id="signup-form" novalidate>
+        <div id="form-error" class="form-banner-error" hidden></div>
+
+        <div class="form-row">
+          <div class="form-group" data-field="firstName">
+            <label for="firstName">First name: <span class="asterisk">*</span></label>
+            <input type="text" id="firstName" name="firstName" autocomplete="given-name" required>
+            <div class="form-error">Please enter your first name</div>
+          </div>
+          <div class="form-group" data-field="lastName">
+            <label for="lastName">Last name: <span class="asterisk">*</span></label>
+            <input type="text" id="lastName" name="lastName" autocomplete="family-name" required>
+            <div class="form-error">Please enter your last name</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" data-field="email">
+            <label for="email">Your business email address: <span class="asterisk">*</span></label>
+            <input type="email" id="email" name="email" autocomplete="email" required>
+            <div class="form-error">Please enter a valid email address, e.g. name@example.com</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" data-field="name">
+            <label for="name">Company name: <span class="asterisk">*</span></label>
+            <input type="text" id="name" name="name" autocomplete="organization" required>
+            <div class="form-error">Please enter the name of your company</div>
+          </div>
+          <div class="form-group" data-field="numberOfEmployees">
+            <label for="numberOfEmployees">Number of employees: <span class="asterisk">*</span></label>
+            <select id="numberOfEmployees" name="numberOfEmployees" required>
+              <option value="">Choose</option>
+            </select>
+            <div class="form-error">Please select the number of employees in your company</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group plan-group" data-field="itemPriceId">
+            <div class="plan-head">
+              <span class="plan-label">Choose a plan to trial: <span class="asterisk">*</span></span>
+              <div class="period-toggle" role="radiogroup" aria-label="Billing period">
+                <button type="button" class="period-btn active" data-period="month" role="radio" aria-checked="true">Monthly</button>
+                <button type="button" class="period-btn" data-period="year" role="radio" aria-checked="false">Annual</button>
+              </div>
+            </div>
+            <div class="plan-list" id="plan-list" role="radiogroup" aria-label="Plan"></div>
+            <div class="form-error">Please choose a plan to trial</div>
+            <p class="plan-note" id="plan-note"></p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" data-field="contactNumber">
+            <label for="contactNumber">Your contact number: <span class="asterisk">*</span></label>
+            <input type="tel" id="contactNumber" name="contactNumber" autocomplete="tel" required>
+            <div class="form-error">Please enter a valid phone number</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" data-field="password">
+            <label for="password">Create password: <span class="asterisk">*</span></label>
+            <input type="password" id="password" name="password" autocomplete="new-password" required>
+            <div class="form-error">Please enter a valid password. Your password should be at least 8 characters and include 1 uppercase letter, 1 lowercase letter, and 1 number. No leading or trailing spaces are allowed.</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" data-field="howHeard">
+            <label for="howHeard">How did you hear about us?</label>
+            <select id="howHeard" name="howHeard">
+              <option value="Not Set" disabled selected>Select an option</option>
+              <option value="Video Platform">Video platform (YouTube, TikTok)</option>
+              <option value="AI">An AI tool (Gemini, ChatGPT, Claude etc.)</option>
+              <option value="Blog Post">Blog post</option>
+              <option value="Event or Conference">Event</option>
+              <option value="Referral - friend">Recommended by a friend</option>
+              <option value="Referral - colleague">Recommended by a colleague</option>
+              <option value="Referral - consultant">Recommended by an HR consultant</option>
+              <option value="News Article">News article</option>
+              <option value="Search Engine">Search engine</option>
+              <option value="Linkedin">LinkedIn</option>
+              <option value="Podcast">Podcast</option>
+              <option value="Meta">Social media</option>
+              <option value="Previous User">I've used Breathe before</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" data-field="referredBy">
+            <label for="referredBy">Referral code (optional):</label>
+            <input type="text" id="referredBy" name="referredBy" maxlength="50" autocomplete="off" data-testid="referral-code">
+          </div>
+        </div>
+
+        <label class="terms" id="terms-label">
+          <input type="checkbox" id="terms" name="terms">
+          <span>By signing up, you agree to Breathe's <a href="#" onclick="return false">terms and conditions</a>, our <a href="#" onclick="return false">privacy policy</a> and understand that Breathe is only available to businesses in the UK.</span>
+        </label>
+
+        <button type="submit" class="btn-primary" id="submit-btn">Start your 14-day free trial</button>
+        <p class="no-card">No credit card is required. You can cancel at any time</p>
+      </form>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/signup.js"></script>
+</body>
+</html>

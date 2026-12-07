@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage payment methods | Chargebee hosted page (simulated)</title>
+  <link rel="stylesheet" href="/css/chargebee-mock.css">
+</head>
+<body class="cb">
+  <div class="cb-top"><span>&#9679;</span> chargebee &middot; hosted page</div>
+  <div class="cb-wrap">
+    <div class="cb-notice" data-testid="mock-notice"><strong>Simulated page.</strong> Mock mode has no Chargebee credentials, so this page stands in for the full-page hosted page that live mode redirects to. Nothing is charged or stored.</div>
+    <div class="cb-card">
+      <h1>Add a payment method</h1>
+      <p class="cb-sub">Your details are sent securely to Chargebee. Nothing is charged today.</p>
+      <div id="cb-error" class="cb-error" hidden></div>
+      <div class="cb-tabs">
+        <button class="cb-tab active" data-m="card" type="button">Card</button>
+        <button class="cb-tab" data-m="apple_pay" type="button">Apple Pay</button>
+        <button class="cb-tab" data-m="direct_debit" type="button">Direct debit</button>
+      </div>
+
+      <div class="cb-pane active" data-pane="card">
+        <div class="cb-field"><label>Name on card</label><input id="cb-name" autocomplete="off"></div>
+        <div class="cb-field"><label>Card number</label><input id="cb-number" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242"></div>
+        <div class="cb-row">
+          <div class="cb-field"><label>Expiry</label><input id="cb-expiry" placeholder="MM/YY" autocomplete="off"></div>
+          <div class="cb-field"><label>CVC</label><input id="cb-cvc" autocomplete="off"></div>
+        </div>
+        <button class="cb-btn" id="cb-save-card" type="button">Add card</button>
+      </div>
+      <div class="cb-pane" data-pane="apple_pay">
+        <button class="cb-btn apple" id="cb-apple" type="button" data-testid="apple-pay-button">&#63743; Pay</button>
+      </div>
+      <div class="cb-pane" data-pane="direct_debit">
+        <div class="cb-field"><label>Account holder</label><input id="cb-holder" autocomplete="off"></div>
+        <div class="cb-row">
+          <div class="cb-field"><label>Sort code</label><input id="cb-sort" autocomplete="off" placeholder="10-88-00"></div>
+          <div class="cb-field"><label>Account number</label><input id="cb-account" autocomplete="off" placeholder="00012345"></div>
+        </div>
+        <label style="font-size:13px"><input type="checkbox" id="cb-mandate"> I authorise Breathe to collect payments by Bacs Direct Debit.</label>
+        <button class="cb-btn" id="cb-save-dd" type="button">Set up direct debit</button>
+      </div>
+      <button class="cb-link" id="cb-cancel" type="button">Cancel and go back</button>
+    </div>
+    <div class="cb-foot">Secured by Chargebee (simulated)</div>
+  </div>
+  <script src="/js/mock-hosted-page.js"></script>
+</body>
+</html>
