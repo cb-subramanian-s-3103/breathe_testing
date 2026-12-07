@@ -30,6 +30,7 @@ export async function readJson(request) {
   if (!(request.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) {
     throw new HttpError(415, 'Expected a JSON request body');
   }
+  if (Number(request.headers.get('content-length') || 0) > 50_000) throw new HttpError(413, 'Request body too large');
   const text = await request.text();
   if (text.length > 50_000) throw new HttpError(413, 'Request body too large');
   try {

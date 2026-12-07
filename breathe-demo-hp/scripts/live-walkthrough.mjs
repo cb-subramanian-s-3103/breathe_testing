@@ -42,15 +42,9 @@ async function type(selector, text) {
 await page.goto(`${BASE}/en-gb/sign-up`);
 await page.waitForSelector('#signup-form');
 await pause(800);
-assert.match(await page.locator('[data-testid="demo-banner"]').innerText(), /LIVE CHARGEBEE/);
-await type('#firstName', 'Priya');
-await type('#lastName', 'Shah');
-await type('#email', `priya.shah+${Date.now()}@example.co.uk`);
-await type('#name', 'Shah & Co Ltd');
+assert.match(await page.locator('[data-testid="demo-banner"]').innerText(), /Chargebee test site/);
 await page.selectOption('#numberOfEmployees', '20');
 await click(page.locator('[data-testid="plan-breathe-core-starter"]'));
-await type('#contactNumber', '07700 900123');
-await type('#referredBy', 'FRIEND-2026');
 await click(page.locator('#terms'));
 await shot('live-01-signup-filled');
 await click(page.locator('#submit-btn'));
@@ -63,7 +57,9 @@ await page.waitForLoadState('networkidle');
 await page.getByText('Billing Address').waitFor();
 await pause(1500);
 // Chargebee's checkout starts the trial without a payment method; only a billing address is asked for.
-await shot('live-03-chargebee-checkout-prefilled');
+await shot('live-03-chargebee-checkout');
+await click(page.locator('#customer-email'));
+await page.locator('#customer-email').fill(`priya.shah+${Date.now()}@example.co.uk`);
 const labels = ['First Name', 'Last Name', 'Address Line1', 'City', 'State'];
 const values = ['Priya', 'Shah', '1 High Street', 'Leeds', 'West Yorkshire'];
 for (let i = 0; i < labels.length; i += 1) {

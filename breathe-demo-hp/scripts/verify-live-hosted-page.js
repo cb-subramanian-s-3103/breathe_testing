@@ -23,11 +23,7 @@ async function call(path, options = {}) {
   const planId = cfg.defaultItemPriceId;
   const signup = await call('/api/signup', {
     method: 'POST',
-    body: {
-      firstName: 'Hosted', lastName: 'PageCheck', email: `hp.check+${Date.now()}@example.co.uk`, name: 'HP Check Ltd',
-      numberOfEmployees: '20', itemPriceId: planId, contactNumber: '07700900123',
-      referredBy: 'verify-script', terms: true,
-    },
+    body: { itemPriceId: planId, terms: true },
   });
   if (signup.status !== 201) throw new Error(`signup failed: ${JSON.stringify(signup.body)}`);
   const url = new URL(signup.body.url);

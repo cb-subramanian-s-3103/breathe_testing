@@ -15,8 +15,10 @@
   }
 
   const titleCase = (t) => t.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-  $('company-name').textContent = s.company || '';
-  $('avatar').textContent = `${(s.firstName || '?')[0]}${(s.lastName || '')[0] || ''}`.toUpperCase();
+  const c = s.customer || {};
+  const fullName = [c.firstName, c.lastName].filter(Boolean).join(' ');
+  $('company-name').textContent = c.company || fullName || c.email || '';
+  $('avatar').textContent = ((fullName || c.email || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('')).toUpperCase();
   $('loading').hidden = true;
   $('result').hidden = false;
 
@@ -50,12 +52,15 @@
 
   $('result-title').textContent = 'Your free trial has started';
   $('result-text').textContent = ps
-    ? `Thanks ${s.firstName}. ${label} is saved for your sample subscription. You'll only be charged when your trial ends on ${Demo.formatDate(s.trialEnd)}.`
-    : `Thanks ${s.firstName}. Your trial runs until ${Demo.formatDate(s.trialEnd)}. No payment method is on file yet, so add one to keep the sample subscription going after the trial.`;
+    ? `Thanks ${c.firstName || c.email}. ${label} is saved for your sample subscription. You'll only be charged when your trial ends on ${Demo.formatDate(s.trialEnd)}.`
+    : `Thanks ${c.firstName || c.email}. Your trial runs until ${Demo.formatDate(s.trialEnd)}. No payment method is on file yet, so add one to keep the sample subscription going after the trial.`;
   if (!ps) $('retry-btn').hidden = false;
 
   $('result-kv').innerHTML = [
     row('Plan', e(s.plan.name)),
+    row('Email', e(c.email || 'n/a'), 'data-testid="cust-email"'),
+    row('Name', e(fullName || 'Not given'), 'data-testid="cust-name"'),
+    c.company ? row('Company', e(c.company)) : '',
     row('Subscription status', `<span class="chip green" data-testid="sub-status">${e(status)}</span>`),
     row('Trial ends', Demo.formatDate(s.trialEnd), 'data-testid="trial-end"'),
     s.nextBillingAt ? row('First charge', Demo.formatDate(s.nextBillingAt)) : '',
@@ -63,7 +68,7 @@
     ps ? row('Payment source', `<span class="mono">${e(ps.id)}</span>`) : '',
     row('Card status', s.cardStatus ? e(titleCase(s.cardStatus)) : 'n/a'),
     row('Checkout page', e(titleCase(s.hostedPage.state)), 'data-testid="hp-state"'),
-    s.referredBy ? row('Referral code', e(s.referredBy), 'data-testid="referral"') : '',
+    c.referredBy ? row('Referral code', e(c.referredBy), 'data-testid="referral"') : '',
     row('Chargebee customer', `<span class="mono" data-testid="customer-id">${e(s.customerId)}</span>`),
     row('Chargebee subscription', `<span class="mono">${e(s.subscriptionId)}</span>`),
   ].join('');

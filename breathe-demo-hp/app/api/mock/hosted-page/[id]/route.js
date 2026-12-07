@@ -18,8 +18,6 @@ export const GET = handle(async (request, { params }) => {
     summary: entry && {
       plan: `${entry.planName} (${entry.periodUnit === 'year' ? 'annual' : 'monthly'})`,
       priceMinor: entry.priceMinor, periodUnit: entry.periodUnit, trialEnd: page.pending.trialEnd,
-      email: page.pending.customer.email, name: `${page.pending.customer.firstName} ${page.pending.customer.lastName}`,
-      company: page.pending.customer.company,
     },
   });
 });

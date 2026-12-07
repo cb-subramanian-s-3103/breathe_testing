@@ -15,14 +15,11 @@
   if (info && info.summary) {
     const sm = info.summary;
     $('cb-title').textContent = 'Checkout';
-    $('cb-subtitle').textContent = 'Review your plan and confirm your details. Simulated: no payment is taken today, and no card is needed to start the trial.';
+    $('cb-subtitle').textContent = 'Enter your details and confirm your plan. Simulated: no payment is taken today, and no card is needed to start the trial.';
     $('cb-methods').hidden = true;
     $('cb-checkout').hidden = false;
-    $('cb-email').value = sm.email;
-    $('cb-first').value = sm.name.split(' ')[0];
-    $('cb-last').value = sm.name.split(' ').slice(1).join(' ');
     $('cb-summary').hidden = false;
-    $('cb-summary').innerHTML = `<dl><dt>Plan</dt><dd>${esc(sm.plan)}</dd><dt>Free trial ends</dt><dd>${new Date(sm.trialEnd * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</dd><dt>Due today</dt><dd>${money(0)}</dd><dt>Then</dt><dd>${money(sm.priceMinor)} / ${esc(sm.periodUnit)}</dd><dt>Account</dt><dd>${esc(sm.email)}</dd></dl>`;
+    $('cb-summary').innerHTML = `<dl><dt>Plan</dt><dd>${esc(sm.plan)}</dd><dt>Free trial ends</dt><dd>${new Date(sm.trialEnd * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</dd><dt>Due today</dt><dd>${money(0)}</dd><dt>Then</dt><dd>${money(sm.priceMinor)} / ${esc(sm.periodUnit)}</dd></dl>`;
   }
 
   document.querySelectorAll('.cb-tab').forEach((tab) => tab.addEventListener('click', () => {
@@ -42,10 +39,12 @@
   }
 
   $('cb-subscribe').addEventListener('click', () => {
-    if (!$('cb-first').value.trim() || !$('cb-last').value.trim() || !$('cb-addr1').value.trim() || !$('cb-city').value.trim() || !$('cb-country').value.trim()) {
+    const v = (id) => $(id).value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('cb-email'))) return showError('Please enter a valid email address.');
+    if (!v('cb-bfirst') || !v('cb-blast') || !v('cb-addr1') || !v('cb-city') || !v('cb-state') || !v('cb-country')) {
       return showError('Please complete your billing address.');
     }
-    complete(undefined);
+    complete(undefined, { customer: { email: v('cb-email'), firstName: v('cb-first'), lastName: v('cb-last') } });
   });
   $('cb-save-card').addEventListener('click', () => {
     const digits = $('cb-number').value.replace(/\D/g, '');

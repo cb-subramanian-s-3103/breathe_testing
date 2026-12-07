@@ -17,20 +17,12 @@ export default function createLiveBilling(config) {
       };
     },
 
-    // Hosted checkout for a new subscription (full page). Chargebee creates the customer and the trial subscription
-    // when the visitor completes the page; the details below only prefill it.
-    async createCheckoutPage({ customer, itemPriceId, quantity, trialEnd, redirectUrl, cancelUrl }) {
+    // Hosted checkout for a new subscription (full page). Chargebee collects the customer details and creates the
+    // customer and the trial subscription when the visitor completes the page.
+    async createCheckoutPage({ itemPriceId, quantity, trialEnd, redirectUrl, cancelUrl }) {
       const { hosted_page } = await chargebee.hostedPage.checkoutNewForItems({
         subscription_items: [{ item_price_id: itemPriceId, quantity }],
         subscription: { trial_end: trialEnd },
-        customer: {
-          first_name: customer.firstName,
-          last_name: customer.lastName,
-          email: customer.email,
-          company: customer.company,
-          phone: customer.phone,
-          ...(customer.referredBy ? { cf_referred_by: customer.referredBy } : {}),
-        },
         redirect_url: redirectUrl,
         cancel_url: cancelUrl,
       });

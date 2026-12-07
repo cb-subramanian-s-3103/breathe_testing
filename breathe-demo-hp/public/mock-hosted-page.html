@@ -22,17 +22,27 @@
       <div id="cb-summary" class="cb-summary" hidden data-testid="checkout-summary"></div>
       <div id="cb-error" class="cb-error" hidden></div>
       <div id="cb-checkout" hidden data-testid="checkout-form">
-        <div class="cb-field"><label>Email</label><input id="cb-email" readonly></div>
+        <h2 class="cb-h2">Account Details</h2>
+        <div class="cb-field"><label>Email</label><input id="cb-email" type="email" autocomplete="off" data-testid="cb-email"></div>
         <div class="cb-row">
-          <div class="cb-field"><label>First name</label><input id="cb-first" autocomplete="off"></div>
-          <div class="cb-field"><label>Last name</label><input id="cb-last" autocomplete="off"></div>
+          <div class="cb-field"><label>First Name (optional)</label><input id="cb-first" autocomplete="off"></div>
+          <div class="cb-field"><label>Last Name (optional)</label><input id="cb-last" autocomplete="off"></div>
         </div>
-        <div class="cb-field"><label>Address line 1</label><input id="cb-addr1" autocomplete="off"></div>
+        <h2 class="cb-h2">Billing Address</h2>
+        <div class="cb-row">
+          <div class="cb-field"><label>First Name</label><input id="cb-bfirst" autocomplete="off"></div>
+          <div class="cb-field"><label>Last Name</label><input id="cb-blast" autocomplete="off"></div>
+        </div>
+        <div class="cb-field"><label>Address Line1</label><input id="cb-addr1" autocomplete="off"></div>
+        <div class="cb-field"><label>Address Line2 (optional)</label><input id="cb-addr2" autocomplete="off"></div>
         <div class="cb-row">
           <div class="cb-field"><label>City</label><input id="cb-city" autocomplete="off"></div>
           <div class="cb-field"><label>Zip (optional)</label><input id="cb-zip" autocomplete="off"></div>
         </div>
-        <div class="cb-field"><label>Country</label><input id="cb-country" autocomplete="off" value="United Kingdom"></div>
+        <div class="cb-row">
+          <div class="cb-field"><label>State</label><input id="cb-state" autocomplete="off"></div>
+          <div class="cb-field"><label>Country</label><input id="cb-country" autocomplete="off" value="United Kingdom"></div>
+        </div>
         <button class="cb-btn" id="cb-subscribe" type="button" data-testid="subscribe-btn">Subscribe (simulated)</button>
       </div>
       <div id="cb-methods">

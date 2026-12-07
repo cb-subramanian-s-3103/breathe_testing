@@ -60,15 +60,6 @@
   renderPlans();
   employees.addEventListener('change', () => { if (!planState.touched && employees.value) selectPlan(recommended(employees.value)); });
 
-  const validators = {
-    firstName: (v) => !!v.trim(),
-    lastName: (v) => !!v.trim(),
-    email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
-    name: (v) => !!v.trim(),
-    numberOfEmployees: (v) => !!v,
-    contactNumber: (v) => v.replace(/\D/g, '').length >= 7,
-  };
-
   const group = (name) => form.querySelector(`[data-field="${name}"]`);
   const setInvalid = (name, bad, message) => {
     const g = group(name);
@@ -77,36 +68,20 @@
     if (bad && message) g.querySelector('.form-error').textContent = message;
   };
 
-  Object.keys(validators).forEach((name) => {
-    const el = form.elements[name];
-    const check = () => setInvalid(name, !validators[name](el.value));
-    el.addEventListener('blur', check);
-    el.addEventListener('input', () => { if (group(name).classList.contains('invalid')) check(); });
-  });
-
   form.elements.terms.addEventListener('change', () => termsLabel.classList.toggle('invalid', !form.elements.terms.checked));
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     errorBox.hidden = true;
 
-    let firstBad = null;
-    for (const [name, ok] of Object.entries(validators)) {
-      const bad = !ok(form.elements[name].value);
-      setInvalid(name, bad);
-      if (bad && !firstBad) firstBad = form.elements[name];
-    }
     const termsOk = form.elements.terms.checked;
     termsLabel.classList.toggle('invalid', !termsOk);
-    if (firstBad || !termsOk) { (firstBad || form.elements.terms).focus(); return; }
+    if (!termsOk) { form.elements.terms.focus(); return; }
 
     btn.disabled = true;
     btn.textContent = 'Taking you to Chargebee…';
     try {
-      const body = Object.fromEntries(new FormData(form).entries());
-      body.terms = termsOk;
-      body.itemPriceId = planState.itemPriceId;
-      body.referredBy = (body.referredBy || '').trim().slice(0, 50);
+      const body = { itemPriceId: planState.itemPriceId, terms: termsOk };
       const result = await Demo.api('/api/signup', { method: 'POST', body });
       window.location.assign(result.url);
     } catch (err) {

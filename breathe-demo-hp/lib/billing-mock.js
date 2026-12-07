@@ -50,9 +50,9 @@ export default function createMockBilling(config, store) {
       };
     },
 
-    async createCheckoutPage({ customer, itemPriceId, quantity, trialEnd, redirectUrl, cancelUrl }) {
+    async createCheckoutPage({ itemPriceId, quantity, trialEnd, redirectUrl, cancelUrl }) {
       if (!config.catalogEntries.some((e) => e.itemPriceId === itemPriceId)) throw notFound('Item price');
-      return newPage('checkout_new', { redirect_url: redirectUrl, cancel_url: cancelUrl, pending: { customer, itemPriceId, quantity, trialEnd } });
+      return newPage('checkout_new', { redirect_url: redirectUrl, cancel_url: cancelUrl, pending: { itemPriceId, quantity, trialEnd } });
     },
 
     async createManagePaymentSourcesPage({ customerId, redirectUrl }) {
@@ -93,25 +93,24 @@ export default function createMockBilling(config, store) {
       return store.pages[hostedPageId] || null;
     },
 
-    // Stands in for the visitor finishing Chargebee's page. The checkout page is a no-card trial (billing address
-    // only); a payment method is only collected on the manage-payment-sources page.
-    mockCompleteHostedPage(hostedPageId, method) {
+    // Stands in for the visitor finishing Chargebee's page. Like the live checkout it collects the account email,
+    // optional names and a billing address, but no card; a payment method is only collected on the
+    // manage-payment-sources page.
+    mockCompleteHostedPage(hostedPageId, method, details = {}) {
       const page = store.pages[hostedPageId];
       if (!page) throw notFound('Hosted page');
       if (page.state === 'succeeded' || page.state === 'acknowledged') return page;
       if (page.type === 'checkout_new') {
-        const { customer: input, itemPriceId, quantity, trialEnd } = page.pending;
+        const { itemPriceId, quantity, trialEnd } = page.pending;
+        const input = details;
         const entry = config.catalogEntries.find((e) => e.itemPriceId === itemPriceId);
         const customer = {
           id: rid('cus'),
-          first_name: input.firstName,
-          last_name: input.lastName,
+          first_name: input.firstName || undefined,
+          last_name: input.lastName || undefined,
           email: input.email,
-          company: input.company,
-          phone: input.phone,
           auto_collection: 'on',
           allow_direct_debit: config.allowDirectDebit,
-          ...(input.referredBy ? { cf_referred_by: input.referredBy } : {}),
           card_status: 'no_card',
           created_at: now(),
           object: 'customer',

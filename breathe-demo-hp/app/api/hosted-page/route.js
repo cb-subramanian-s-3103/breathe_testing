@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic';
 // Optional follow-up once Chargebee has created the customer: a full-page Chargebee page to add or replace a payment
 // method. redirect_url comes from the request's own host, so it is the published HTTPS origin and never localhost.
 export const POST = handle(async (request) => {
-  await readJson(request);
   await guardCreate(request, 'hosted-page');
+  await readJson(request);
   const config = getConfig();
   const sess = requireSession(request, { customer: true });
   const billing = billingFor(config, sess);

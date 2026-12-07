@@ -4,11 +4,10 @@ import createMockBilling from './billing-mock.js';
 import { HttpError } from './http.js';
 import { getSession } from './session.js';
 
-// Sample employee bands for the sign-up form.
+// Sample employee bands: the first screen only uses them to suggest a plan.
 export const EMPLOYEE_BANDS = {
   4: '1-4', 10: '5-10', 20: '11-20', 50: '21-50', 100: '51-100', 150: '101-150', 200: '151-200', 250: '201-250',
 };
-export const REFERRAL_MAX = 50;
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const MOCK_METHODS = {
@@ -49,18 +48,12 @@ export function requireSession(request, { customer = false } = {}) {
 }
 
 export const publicSummary = (sess) => ({
-  customerId: sess.customerId,
-  subscriptionId: sess.subscriptionId,
-  email: sess.email,
-  firstName: sess.firstName,
-  lastName: sess.lastName,
-  company: sess.company,
-  employees: sess.employeesLabel,
+  customerId: sess.customerId || null,
+  subscriptionId: sess.subscriptionId || null,
   quantity: sess.quantity,
   trialEnd: sess.trialEnd,
   subscriptionStatus: sess.subscriptionStatus,
   plan: sess.plan,
-  referredBy: sess.referredBy || null,
 });
 
 export function describePaymentSource(ps) {

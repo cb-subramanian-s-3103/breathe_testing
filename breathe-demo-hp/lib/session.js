@@ -8,10 +8,18 @@ const COOKIE = 'bhr_demo_session';
 const MAX_TRACE = 14;
 const MAX_COOKIE_VALUE = 3800;
 
+// The signing key comes from SESSION_SECRET or the API key. Live mode always has an API key (config refuses to start
+// without one). In mock mode with neither, a random key is made per server process: sessions then only last as long
+// as that process, which is fine for local mock use, and there is never a key written in the code.
+let processKey;
+
 function secretKey() {
   const config = getConfig();
-  const base = config.sessionSecret || config.apiKey || 'breathe-demo-hp-mock-mode-only';
-  return crypto.createHmac('sha256', 'breathe-demo-hp-session-v1').update(base).digest();
+  const base = config.sessionSecret || config.apiKey;
+  if (base) return crypto.createHmac('sha256', 'demo-hr-session-v1').update(base).digest();
+  if (!config.mock) throw new Error('Live mode needs SESSION_SECRET or an API key to sign sessions.');
+  processKey ||= crypto.randomBytes(32);
+  return processKey;
 }
 
 const sign = (payload) => crypto.createHmac('sha256', secretKey()).update(payload).digest('base64url');

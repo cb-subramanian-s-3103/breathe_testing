@@ -40,25 +40,21 @@ async function type(selector, text) {
   await el.pressSequentially(text, { delay: 25 });
 }
 
-async function signUp(n, planId = 'breathe-core-pro', period = 'month', referral = '') {
+async function signUp(n, planId = 'breathe-core-pro', period = 'month') {
   await page.goto(`${BASE}/en-gb/sign-up`);
   await page.waitForSelector('#signup-form');
   await pause(600);
   await shot(`${n}-01-signup-empty`);
+  for (const gone of ['#firstName', '#lastName', '#email', '#name', '#contactNumber', '#referredBy', '#password']) {
+    assert.equal(await page.locator(gone).count(), 0, `first screen must not ask for ${gone}`);
+  }
   await click(page.locator('#submit-btn'));
   await pause(400);
-  assert.ok(await page.locator('.form-group.invalid').count() > 0, 'validation errors should show');
+  assert.equal(await page.locator('.form-group.invalid').count() + await page.locator('.terms.invalid').count() > 0, true, 'terms confirmation is required');
   await shot(`${n}-02-signup-validation`);
-  await type('#firstName', 'Priya');
-  await type('#lastName', 'Shah');
-  await type('#email', `priya.shah+${Date.now()}@example.co.uk`);
-  await type('#name', 'Shah & Co Ltd');
   await page.selectOption('#numberOfEmployees', '20');
   if (period === 'year') await click(page.locator('.period-btn[data-period="year"]'));
   await click(page.locator(`[data-testid="plan-${planId}"]`));
-  await type('#contactNumber', '07700 900123');
-  if (referral) await type('#referredBy', referral);
-  assert.equal(await page.locator('#referredBy').getAttribute('maxlength'), '50');
   await click(page.locator('#terms'));
   await shot(`${n}-03-signup-filled`);
   await click(page.locator('#submit-btn'));
@@ -74,8 +70,15 @@ async function signUp(n, planId = 'breathe-core-pro', period = 'month', referral
 }
 
 async function subscribeOnCheckout(n) {
+  const email = `priya.shah+${Date.now()}@example.co.uk`;
+  await type('#cb-email', email);
+  await type('#cb-first', 'Priya');
+  await type('#cb-last', 'Shah');
+  await type('#cb-bfirst', 'Priya');
+  await type('#cb-blast', 'Shah');
   await type('#cb-addr1', '1 High Street');
   await type('#cb-city', 'Leeds');
+  await type('#cb-state', 'West Yorkshire');
   await click(page.locator('[data-testid="subscribe-btn"]'));
   await page.waitForURL('**/account/thank-you');
   await page.waitForSelector('[data-testid="thank-you"]:not([hidden])');
@@ -84,6 +87,8 @@ async function subscribeOnCheckout(n) {
   assert.match(await page.locator('[data-testid="hp-state"]').innerText(), /acknowledged/i);
   assert.match(await page.locator('[data-testid="pm-label"]').innerText(), /none yet/i);
   assert.match(await page.locator('[data-testid="customer-id"]').innerText(), /^[A-Za-z0-9_]+$/);
+  assert.equal(await page.locator('[data-testid="cust-email"]').innerText(), email, 'thank-you shows the email Chargebee collected');
+  assert.equal(await page.locator('[data-testid="cust-name"]').innerText(), 'Priya Shah', 'thank-you shows the name Chargebee collected');
   await shot(`${n}-05-trial-started`);
 }
 
@@ -151,21 +156,20 @@ async function cancelOnHostedPage() {
 }
 
 const scenarios = [
-  ['card', addCard, 'breathe-core-pro', 'month', 'FRIEND-2026'],
-  ['direct-debit', addDirectDebit, 'breathe-core-micro', 'year', ''],
-  ['apple-pay', addApplePay, 'breathe-core-plus', 'month', ''],
-  ['trial-no-card', noCard, 'breathe-core-pro', 'month', ''],
-  ['cancelled', cancelOnHostedPage, 'breathe-core-pro', 'month', ''],
+  ['card', addCard, 'breathe-core-pro', 'month'],
+  ['direct-debit', addDirectDebit, 'breathe-core-micro', 'year'],
+  ['apple-pay', addApplePay, 'breathe-core-plus', 'month'],
+  ['trial-no-card', noCard, 'breathe-core-pro', 'month'],
+  ['cancelled', cancelOnHostedPage, 'breathe-core-pro', 'month'],
 ];
-for (const [name, run, planId, period, referral] of scenarios) {
+for (const [name, run, planId, period] of scenarios) {
   console.log(`> scenario: ${name} (${planId}, ${period})`);
-  await signUp(name, planId, period, referral);
+  await signUp(name, planId, period);
   if (name !== 'cancelled') await subscribeOnCheckout(name);
   await run();
   await pause(900);
   if (name !== 'cancelled') {
-    if (referral) assert.equal(await page.locator('[data-testid="referral"]').innerText(), referral);
-    else assert.equal(await page.locator('[data-testid="referral"]').count(), 0, 'no referral row when none was entered');
+    assert.equal(await page.locator('[data-testid="referral"]').count(), 0, 'the hosted checkout does not collect a referral code');
     await shot(`${name}-final`);
   }
   console.log(`  ok: ${name}`);

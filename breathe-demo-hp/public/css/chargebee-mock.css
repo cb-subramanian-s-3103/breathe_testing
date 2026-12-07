@@ -27,3 +27,4 @@ body.cb { background: #f5f7fa; font-family: Inter, -apple-system, 'Segoe UI', Ro
 .cb-summary dt { color: #66758a; }
 .cb-summary dd { margin: 0; text-align: right; font-weight: 600; word-break: break-word; }
 .cb-notice { margin-bottom: 16px; }
+.cb-h2 { font-size: 15px; margin: 14px 0 8px; color: #3a4a63; }
