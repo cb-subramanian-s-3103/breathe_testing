@@ -1,10 +1,10 @@
 # Demo HR software: Chargebee hosted page demo
 
-A simulated demo with a neutral "Demo HR software" design. It is not affiliated with Breathe HR and does not copy its pages. The visitor picks the plan for the trial on the first screen and is redirected to **Chargebee's full-page hosted checkout** to complete the trial sign-up. Every page carries an always-visible banner: simulated demo, no real payment (test Chargebee site, test cards only), do not enter real personal or card data. No password is collected.
+A simulated demo with a neutral "Demo HR software" design. It is not affiliated with Breathe HR and does not copy its pages. The first page is a landing page that compares the plans side by side; the visitor picks one and is redirected to **Chargebee's full-page hosted checkout** to complete the trial sign-up. Every page carries an always-visible banner: simulated demo, no real payment (test Chargebee site, test cards only), do not enter real personal or card data. No password is collected.
 
 | Step | URL | What happens |
 | --- | --- | --- |
-| 1. Plan choice | `/en-gb/sign-up` | Only the plan (and an optional employee count that just suggests one). No name, company, email, phone or referral code. The server creates a **checkout hosted page** carrying the chosen item price and `trial_end` (now + 14 days). Nothing is created in Chargebee yet; the browser is redirected to the page URL. |
+| 1. Landing page | `/` and `/en-gb/sign-up` | A feature comparison with one column per plan (six employee bands: price, employee range, included HR users, features, optional add-on prices), a radio per plan (Regular is pre-selected), a monthly/annual toggle, a terms confirmation and a **Start trial** button. Only the plan is asked for. No name, company, email, phone or referral code. The server creates a **checkout hosted page** carrying the chosen item price and `trial_end` (now + 14 days). Nothing is created in Chargebee yet; the browser is redirected to the page URL. |
 | 2. Chargebee hosted checkout | `https://<site>.chargebee.com/...` | Full-page Chargebee checkout (collects email, optional names and a billing address; no card). On Subscribe, Chargebee creates the customer and the `in_trial` subscription. Mock mode serves a labelled, simulated page at `/mock-chargebee/pages/:id` that matches it. Cancel returns to `/en-gb/sign-up?checkout=cancelled` with a message and creates nothing. |
 | 3. Return | `/account/payment/return` -> `/account/thank-you` | The server reads the hosted page (id from the signed session, not the query), acknowledges it, and the thank-you page shows the live subscription, the customer details Chargebee collected (email, names) and payment sources. |
 | 4. Optional | "Add a payment method" on the thank-you page | Creates a `manage_payment_sources` hosted page, redirects to it, and returns to the thank-you page. |
@@ -61,11 +61,13 @@ Config names (see `.env.example`): API key `BREATHE_DEMO_FULL_KEY`, falling back
 | Look and feel | App page with embedded fields | Chargebee page, branded via Chargebee site settings |
 | Result | Callback in the browser, then attach payment source | Redirect back; server reads state from the API |
 
+The landing page content (plans, features, add-on prices, featured plan) comes from `lib/catalog.json`, derived from the supplied Chargebee onboarding catalog. Annual prices are the catalog's discounted annual totals; add-ons exist only as monthly prices and are shown for information, not sold in this checkout. The page is responsive: six columns on wide screens, then three, two and one, with a sticky bar holding the selection, terms and Start trial button.
+
 Removed here: the embedded component code, the mock Payment Component, payment intent endpoints and the webhook endpoint.
 
 ## Verification
 
-- `npm run e2e` (server running in mock mode; set `BASE_URL`, needs Chrome, `CHROME_PATH` if not `/usr/local/bin/google-chrome`): plan picker (asserts the removed fields are gone), redirect to the simulated checkout, subscribe with email and names, thank-you (`in_trial`, acknowledged, shows the email and name collected, no payment method), then add a card (decline then success), direct debit and Apple Pay from the optional button, a trial left without a card, and cancel at checkout.
+- `npm run e2e` (server running in mock mode; set `BASE_URL`, needs Chrome, `CHROME_PATH` if not `/usr/local/bin/google-chrome`): landing page (asserts six plan columns, one radio each with one pre-selected, prices, features, add-on prices, the monthly/annual toggle, and that the removed fields are gone), redirect to the simulated checkout, subscribe with email and names, thank-you (`in_trial`, acknowledged, shows the email and name collected, no payment method), then add a card (decline then success), direct debit and Apple Pay from the optional button, a trial left without a card, and cancel at checkout.
 - `npm run verify:live-hosted-page` (server in live mode): submits the sign-up and checks the checkout URL is a `*.chargebee.com` page. Nothing is created in Chargebee until a visitor completes that page.
 - `npm run walkthrough:live`: browser run through the real Chargebee checkout. It completes the no-card trial (email and billing address only), so it creates a customer and trial on the test site; it never opens the add-payment-method page or enters card details.
 

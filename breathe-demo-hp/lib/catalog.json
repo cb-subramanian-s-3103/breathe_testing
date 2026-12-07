@@ -18,7 +18,8 @@
           "priceMinor": 24500,
           "trialDays": 14
         }
-      }
+      },
+      "includedHrUsers": "1"
     },
     {
       "id": "breathe-core-starter",
@@ -36,7 +37,8 @@
           "priceMinor": 44900,
           "trialDays": 14
         }
-      }
+      },
+      "includedHrUsers": "2"
     },
     {
       "id": "breathe-core-regular",
@@ -54,7 +56,8 @@
           "priceMinor": 99900,
           "trialDays": 14
         }
-      }
+      },
+      "includedHrUsers": "3"
     },
     {
       "id": "breathe-core-pro",
@@ -72,7 +75,8 @@
           "priceMinor": 179000,
           "trialDays": 14
         }
-      }
+      },
+      "includedHrUsers": "5"
     },
     {
       "id": "breathe-core-premium",
@@ -90,7 +94,8 @@
           "priceMinor": 451900,
           "trialDays": 14
         }
-      }
+      },
+      "includedHrUsers": "unlimited"
     },
     {
       "id": "breathe-core-plus",
@@ -108,6 +113,179 @@
           "priceMinor": 625500,
           "trialDays": 14
         }
+      },
+      "includedHrUsers": "unlimited"
+    }
+  ],
+  "featuredPlanId": "breathe-core-regular",
+  "coreFeatures": [
+    "Self-service platform",
+    "Leave management",
+    "Sickness management",
+    "Mobile App",
+    "Training records",
+    "People profile",
+    "Workflows and tasks",
+    "Employee Engagement",
+    "Permission controls",
+    "Finance user permissions",
+    "E-signatures and tracking",
+    "Company documents",
+    "People documents",
+    "Reporting library",
+    "Payroll export",
+    "Demographic reporting",
+    "Company Goals",
+    "Appraisals / One-to-ones",
+    "Objective setting",
+    "Custom fields",
+    "Custom API Access",
+    "Xero integration",
+    "Full access to integration library",
+    "Self-service knowledge base",
+    "24/7 online chat support",
+    "Free getting started webinars"
+  ],
+  "extraFeatures": [
+    {
+      "name": "Time logs",
+      "plans": [
+        "breathe-core-starter",
+        "breathe-core-regular",
+        "breathe-core-pro",
+        "breathe-core-premium",
+        "breathe-core-plus"
+      ]
+    },
+    {
+      "name": "Employee NPS Surveys",
+      "plans": [
+        "breathe-core-regular",
+        "breathe-core-pro",
+        "breathe-core-premium",
+        "breathe-core-plus"
+      ]
+    },
+    {
+      "name": "Holiday approval automation",
+      "plans": [
+        "breathe-core-regular",
+        "breathe-core-pro",
+        "breathe-core-premium",
+        "breathe-core-plus"
+      ]
+    },
+    {
+      "name": "Sickness triggers",
+      "plans": [
+        "breathe-core-regular",
+        "breathe-core-pro",
+        "breathe-core-premium",
+        "breathe-core-plus"
+      ]
+    },
+    {
+      "name": "Burnout monitor",
+      "plans": [
+        "breathe-core-regular",
+        "breathe-core-pro",
+        "breathe-core-premium",
+        "breathe-core-plus"
+      ]
+    },
+    {
+      "name": "Polls & Surveys",
+      "plans": [
+        "breathe-core-regular",
+        "breathe-core-pro",
+        "breathe-core-premium",
+        "breathe-core-plus"
+      ]
+    }
+  ],
+  "addons": [
+    {
+      "id": "breathe-rota-time-attendance",
+      "name": "Rota, Time & Attendance",
+      "description": "Shift scheduling, attendance and time tracking.",
+      "itemPriceId": "breathe-rota-monthly-gbp",
+      "prices": {
+        "breathe-core-micro": 1100,
+        "breathe-core-starter": 1700,
+        "breathe-core-regular": 3400,
+        "breathe-core-pro": 5700,
+        "breathe-core-premium": 11400,
+        "breathe-core-plus": 14200
+      }
+    },
+    {
+      "id": "breathe-health-safety",
+      "name": "Health and Safety",
+      "description": "Workplace health and safety management.",
+      "itemPriceId": "breathe-health-safety-monthly-gbp",
+      "prices": {
+        "breathe-core-micro": 1200,
+        "breathe-core-starter": 1800,
+        "breathe-core-regular": 3600,
+        "breathe-core-pro": 6000,
+        "breathe-core-premium": 12000,
+        "breathe-core-plus": 15000
+      }
+    },
+    {
+      "id": "breathe-learn",
+      "name": "Learn",
+      "description": "Employee learning and course management.",
+      "itemPriceId": "breathe-learn-monthly-gbp",
+      "prices": {
+        "breathe-core-micro": 1500,
+        "breathe-core-starter": 2300,
+        "breathe-core-regular": 4600,
+        "breathe-core-pro": 7800,
+        "breathe-core-premium": 15500,
+        "breathe-core-plus": 19400
+      }
+    },
+    {
+      "id": "breathe-expenses",
+      "name": "Expenses",
+      "description": "Employee expense management.",
+      "itemPriceId": "breathe-expenses-monthly-gbp",
+      "prices": {
+        "breathe-core-micro": 1400,
+        "breathe-core-starter": 2100,
+        "breathe-core-regular": 2900,
+        "breathe-core-pro": 3600,
+        "breathe-core-premium": 4200,
+        "breathe-core-plus": 4900
+      }
+    },
+    {
+      "id": "breathe-recruitment",
+      "name": "Recruitment",
+      "description": "Applicant and vacancy tracking.",
+      "itemPriceId": "breathe-recruitment-monthly-gbp",
+      "prices": {
+        "breathe-core-micro": 1600,
+        "breathe-core-starter": 2100,
+        "breathe-core-regular": 2200,
+        "breathe-core-pro": 2400,
+        "breathe-core-premium": 2400,
+        "breathe-core-plus": 2600
+      }
+    },
+    {
+      "id": "breathe-additional-3-hr-users",
+      "name": "3 additional HR users",
+      "description": "Adds three HR user permissions.",
+      "itemPriceId": "breathe-additional-users-monthly-gbp",
+      "prices": {
+        "breathe-core-micro": 850,
+        "breathe-core-starter": 850,
+        "breathe-core-regular": 900,
+        "breathe-core-pro": 900,
+        "breathe-core-premium": null,
+        "breathe-core-plus": null
       }
     }
   ]

@@ -43,20 +43,39 @@ async function type(selector, text) {
 async function signUp(n, planId = 'breathe-core-pro', period = 'month') {
   await page.goto(`${BASE}/en-gb/sign-up`);
   await page.waitForSelector('#signup-form');
+  await page.waitForSelector('.plan-col');
   await pause(600);
-  await shot(`${n}-01-signup-empty`);
-  for (const gone of ['#firstName', '#lastName', '#email', '#name', '#contactNumber', '#referredBy', '#password']) {
+  await shot(`${n}-01-landing`);
+  for (const gone of ['#firstName', '#lastName', '#email', '#name', '#contactNumber', '#referredBy', '#password', '#numberOfEmployees']) {
     assert.equal(await page.locator(gone).count(), 0, `first screen must not ask for ${gone}`);
   }
+  assert.equal(await page.locator('.plan-col').count(), 6, 'one column per plan');
+  assert.equal(await page.locator('.plan-col input[type="radio"]').count(), 6, 'one radio per plan');
+  assert.equal(await page.locator('.plan-col input[type="radio"]:checked').count(), 1, 'exactly one plan is pre-selected');
+  assert.ok(await page.locator('[data-testid="plan-breathe-core-regular"].selected').count(), 'Regular is pre-selected');
+  assert.ok(await page.locator('[data-testid="demo-banner"]').isVisible(), 'banner is visible');
+  const colText = await page.locator('[data-testid="plan-breathe-core-pro"]').innerText();
+  for (const needle of ['Demo HR Pro', '51–100 employees', '£175', '5 HR users included', 'Time logs', 'Burnout monitor', 'Rota, Time & Attendance', '£57']) {
+    assert.ok(colText.includes(needle), `plan column should show "${needle}", got: ${colText}`);
+  }
+  assert.ok((await page.locator('[data-testid="plan-breathe-core-micro"]').innerText()).includes('1 HR user included'));
+  assert.ok((await page.locator('[data-testid="plan-breathe-core-premium"]').innerText()).includes('Unlimited HR users'));
+  assert.ok(await page.locator('[data-testid="plan-breathe-core-micro"] .row.off').count() > 0, 'Micro lacks some features');
+  await click(page.locator('.period-btn[data-period="year"]'));
+  assert.ok((await page.locator('[data-testid="plan-breathe-core-pro"]').innerText()).includes('£1,790'), 'annual price shown');
+  await shot(`${n}-02-landing-annual`);
+  await click(page.locator('.period-btn[data-period="month"]'));
+  assert.ok((await page.locator('[data-testid="plan-breathe-core-pro"]').innerText()).includes('£175'), 'monthly price shown again');
   await click(page.locator('#submit-btn'));
   await pause(400);
-  assert.equal(await page.locator('.form-group.invalid').count() + await page.locator('.terms.invalid').count() > 0, true, 'terms confirmation is required');
-  await shot(`${n}-02-signup-validation`);
-  await page.selectOption('#numberOfEmployees', '20');
+  assert.equal(await page.locator('.terms.invalid').count() > 0, true, 'terms confirmation is required');
+  await shot(`${n}-03-landing-validation`);
   if (period === 'year') await click(page.locator('.period-btn[data-period="year"]'));
-  await click(page.locator(`[data-testid="plan-${planId}"]`));
+  await click(page.locator(`[data-testid="plan-${planId}"] input[type="radio"]`));
+  assert.equal(await page.locator('.plan-col input[type="radio"]:checked').count(), 1);
+  assert.ok((await page.locator('[data-testid="selection-summary"]').innerText()).includes(`Demo HR ${planId.replace('breathe-core-', '').replace(/^./, (c) => c.toUpperCase())}`));
   await click(page.locator('#terms'));
-  await shot(`${n}-03-signup-filled`);
+  await shot(`${n}-04-landing-selected`);
   await click(page.locator('#submit-btn'));
   await page.waitForURL('**/mock-chargebee/pages/*');
   assert.ok(await page.locator('[data-testid="mock-notice"]').isVisible(), 'mock hosted page should be labelled simulated');
@@ -66,7 +85,7 @@ async function signUp(n, planId = 'breathe-core-pro', period = 'month') {
   assert.ok(summary.includes(expected[0]) && summary.includes(expected[1]), `checkout should show ${expected.join(' ')}, got: ${summary}`);
   assert.ok(summary.includes('£0.00'), 'nothing due today');
   await pause(500);
-  await shot(`${n}-04-chargebee-checkout`);
+  await shot(`${n}-05-chargebee-checkout`);
 }
 
 async function subscribeOnCheckout(n) {
