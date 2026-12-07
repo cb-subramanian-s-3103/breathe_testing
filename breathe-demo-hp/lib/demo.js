@@ -4,12 +4,11 @@ import createMockBilling from './billing-mock.js';
 import { HttpError } from './http.js';
 import { getSession } from './session.js';
 
-// Employee bands copied from the Breathe sign-up form; the value is used as the subscription quantity.
+// Sample employee bands for the sign-up form.
 export const EMPLOYEE_BANDS = {
   4: '1-4', 10: '5-10', 20: '11-20', 50: '21-50', 100: '51-100', 150: '101-150', 200: '151-200', 250: '201-250',
 };
 export const REFERRAL_MAX = 50;
-export const PASSWORD_RE = /^(?=\S)(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\S$).{8,255}$/;
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const MOCK_METHODS = {

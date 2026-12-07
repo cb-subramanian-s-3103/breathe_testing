@@ -3,16 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Start your free trial | Breathe (Chargebee hosted pages demo)</title>
-  <link rel="icon" href="/assets/breathe-logo.svg">
+  <title>Demo HR software | Sample trial sign-up (simulated)</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/signup.css">
 </head>
 <body class="signup">
+  <div class="demo-banner" id="demo-banner" data-testid="demo-banner" role="note">
+    <strong>SIMULATED DEMO</strong>
+    <span>Not affiliated with Breathe HR. No real payment is processed: test Chargebee site, test cards only. Do not enter real personal or card data.</span>
+    <span class="mode" id="demo-mode"></span>
+  </div>
   <main class="signup-wrap">
     <section class="signup-card">
-      <h1>Get started in one simple step</h1>
-      <p class="sub">Does your organisation already use Breathe? <a href="#" onclick="return false">Click here.</a></p>
+      <p class="product">Demo HR software</p>
+      <h1>Start a sample free trial</h1>
+      <p class="sub">Fill in sample details to see how a trial sign-up hands over to a Chargebee hosted payment page.</p>
 
       <form id="signup-form" novalidate>
         <div id="form-error" class="form-banner-error" hidden></div>
@@ -77,14 +83,6 @@
         </div>
 
         <div class="form-row">
-          <div class="form-group" data-field="password">
-            <label for="password">Create password: <span class="asterisk">*</span></label>
-            <input type="password" id="password" name="password" autocomplete="new-password" required>
-            <div class="form-error">Please enter a valid password. Your password should be at least 8 characters and include 1 uppercase letter, 1 lowercase letter, and 1 number. No leading or trailing spaces are allowed.</div>
-          </div>
-        </div>
-
-        <div class="form-row">
           <div class="form-group" data-field="howHeard">
             <label for="howHeard">How did you hear about us?</label>
             <select id="howHeard" name="howHeard">
@@ -101,7 +99,6 @@
               <option value="Linkedin">LinkedIn</option>
               <option value="Podcast">Podcast</option>
               <option value="Meta">Social media</option>
-              <option value="Previous User">I've used Breathe before</option>
             </select>
           </div>
         </div>
@@ -115,11 +112,11 @@
 
         <label class="terms" id="terms-label">
           <input type="checkbox" id="terms" name="terms">
-          <span>By signing up, you agree to Breathe's <a href="#" onclick="return false">terms and conditions</a>, our <a href="#" onclick="return false">privacy policy</a> and understand that Breathe is only available to businesses in the UK.</span>
+          <span>By continuing you confirm this is a simulated demo: no account is created, and no real payment is taken.</span>
         </label>
 
         <button type="submit" class="btn-primary" id="submit-btn">Start your 14-day free trial</button>
-        <p class="no-card">No credit card is required. You can cancel at any time</p>
+        <p class="no-card">No credit card is required to start the sample trial.</p>
       </form>
     </section>
   </main>

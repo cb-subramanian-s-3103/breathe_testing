@@ -1,7 +1,7 @@
 {
   "name": "breathe-demo-hp",
   "version": "0.2.0",
-  "description": "Breathe HR x Chargebee demo using Chargebee hosted pages (full-page redirect) instead of embedded payment components.",
+  "description": "Simulated HR-software sign-up demo using Chargebee hosted pages (full-page redirect) instead of embedded payment components.",
   "private": true,
   "scripts": {
     "dev": "next dev -p 8080",

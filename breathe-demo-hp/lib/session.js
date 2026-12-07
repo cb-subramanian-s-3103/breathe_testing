@@ -64,8 +64,8 @@ export function sessionCookie(request, sess) {
 export function publicOrigin(request) {
   const config = getConfig();
   if (config.publicBaseUrl) return config.publicBaseUrl;
-  const host = (request.headers.get('x-forwarded-host') || request.headers.get('host') || new URL(request.url).host)
-    .split(',')[0].trim();
+  let host = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '').split(',')[0].trim();
+  if (!/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/i.test(host)) host = new URL(request.url).host;
   const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
   const forwarded = (request.headers.get('x-forwarded-proto') || '').split(',')[0].trim();
   const proto = local ? (forwarded || 'http') : 'https';

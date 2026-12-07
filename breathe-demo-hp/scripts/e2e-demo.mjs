@@ -57,7 +57,6 @@ async function signUp(n, planId = 'breathe-core-pro', period = 'month', referral
   if (period === 'year') await click(page.locator('.period-btn[data-period="year"]'));
   await click(page.locator(`[data-testid="plan-${planId}"]`));
   await type('#contactNumber', '07700 900123');
-  await type('#password', 'Breathe2026x');
   await page.selectOption('#howHeard', 'Search Engine');
   if (referral) await type('#referredBy', referral);
   assert.equal(await page.locator('#referredBy').getAttribute('maxlength'), '50');

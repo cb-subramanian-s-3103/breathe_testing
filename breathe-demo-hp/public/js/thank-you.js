@@ -28,13 +28,13 @@
   const status = s.subscriptionStatus.replace('_', ' ');
   if (ps) {
     $('result-title').textContent = 'Payment method added';
-    $('result-text').textContent = `Thanks ${s.firstName}. ${label} is now saved for your Breathe subscription. You'll only be charged when your trial ends on ${Demo.formatDate(s.trialEnd)}.`;
+    $('result-text').textContent = `Thanks ${s.firstName}. ${label} is now saved for your sample subscription. You'll only be charged when your trial ends on ${Demo.formatDate(s.trialEnd)}.`;
   } else {
     $('tick').innerHTML = '!';
     $('tick').style.background = '#ffe9b3';
     $('tick').style.color = '#5b4300';
     $('result-title').textContent = 'No payment method added yet';
-    $('result-text').textContent = `Your free trial is still running until ${Demo.formatDate(s.trialEnd)}, but Chargebee has no payment method on file for you. Add one so Breathe carries on after the trial.`;
+    $('result-text').textContent = `Your free trial is still running until ${Demo.formatDate(s.trialEnd)}, but Chargebee has no payment method on file for you. Add one so the sample subscription carries on after the trial.`;
     $('retry-btn').hidden = false;
   }
 

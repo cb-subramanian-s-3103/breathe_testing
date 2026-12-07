@@ -56,7 +56,6 @@
   renderPlans();
   employees.addEventListener('change', () => { if (!planState.touched && employees.value) selectPlan(recommended(employees.value)); });
 
-  const PASSWORD_RE = /^(?=\S)(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\S$).{8,255}$/;
   const validators = {
     firstName: (v) => !!v.trim(),
     lastName: (v) => !!v.trim(),
@@ -64,7 +63,6 @@
     name: (v) => !!v.trim(),
     numberOfEmployees: (v) => !!v,
     contactNumber: (v) => v.replace(/\D/g, '').length >= 7,
-    password: (v) => PASSWORD_RE.test(v),
   };
 
   const group = (name) => form.querySelector(`[data-field="${name}"]`);

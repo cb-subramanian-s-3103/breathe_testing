@@ -24,7 +24,7 @@ async function call(path, options = {}) {
     method: 'POST',
     body: {
       firstName: 'Hosted', lastName: 'PageCheck', email: `hp.check+${Date.now()}@example.co.uk`, name: 'HP Check Ltd',
-      numberOfEmployees: '20', itemPriceId: planId, contactNumber: '07700900123', password: 'Breathe2026x',
+      numberOfEmployees: '20', itemPriceId: planId, contactNumber: '07700900123',
       howHeard: 'Search Engine', referredBy: 'verify-script', terms: true,
     },
   });

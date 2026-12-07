@@ -1,4 +1,4 @@
-export const metadata = { title: 'Breathe Demo HP' };
+export const metadata = { title: 'Demo HR software | simulated demo' };
 
 export default function RootLayout({ children }) {
   return (

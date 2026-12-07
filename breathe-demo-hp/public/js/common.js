@@ -21,15 +21,12 @@ window.Demo = (() => {
 
   async function loadConfig() {
     const cfg = await api('/api/config');
-    const banner = document.createElement('div');
-    banner.className = `demo-banner ${cfg.mode === 'mock' ? 'mock' : 'live'}`;
-    banner.setAttribute('data-testid', 'demo-banner');
-    banner.innerHTML = cfg.mode === 'mock'
-      ? '<strong>DEMO &middot; MOCK MODE</strong><span>No Chargebee credentials configured. Billing calls are simulated locally; nothing is sent to Chargebee.</span>'
-      : `<strong>DEMO &middot; LIVE CHARGEBEE</strong><span>Connected to site <span class="pill">${esc(cfg.site)}</span> via the backend.</span>`;
-    document.body.prepend(banner);
-    document.body.style.paddingTop = `${banner.offsetHeight}px`;
-    document.documentElement.style.setProperty('--banner-h', `${banner.offsetHeight}px`);
+    const banner = document.getElementById('demo-banner');
+    const mode = document.getElementById('demo-mode');
+    banner.classList.add(cfg.mode === 'mock' ? 'mock' : 'live');
+    mode.innerHTML = cfg.mode === 'mock'
+      ? 'Mode: mock, nothing is sent to Chargebee.'
+      : `Mode: Chargebee test site <span class="pill">${esc(cfg.site)}</span>.`;
     return cfg;
   }
 

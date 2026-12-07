@@ -1,5 +1,6 @@
 import { getConfig } from '../../../lib/config.js';
 import { handle, json, readJson } from '../../../lib/http.js';
+import { guardCreate } from '../../../lib/guard.js';
 import { publicOrigin } from '../../../lib/session.js';
 import { billingFor, requireSession, traced } from '../../../lib/demo.js';
 
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic';
 // redirect_url is built from the request's own host, so it is the published HTTPS origin and never localhost.
 export const POST = handle(async (request) => {
   await readJson(request);
+  await guardCreate(request, 'hosted-page');
   const config = getConfig();
   const sess = requireSession(request);
   const billing = billingFor(config, sess);

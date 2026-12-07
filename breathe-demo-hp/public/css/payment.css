@@ -9,10 +9,10 @@ body.app { background: #f4f6fa; min-height: 100vh; }
   justify-content: space-between;
   padding: 0 28px;
 }
-.app-user { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #586576; }
+.app-user { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #4b5563; }
 .avatar {
   width: 34px; height: 34px; border-radius: 50%;
-  background: var(--bhr-blue); color: #fff;
+  background: var(--demo-accent); color: #fff;
   display: grid; place-items: center; font-weight: 500; font-size: 13px;
 }
 
@@ -22,7 +22,7 @@ body.app { background: #f4f6fa; min-height: 100vh; }
   padding: 10px 16px; font-size: 14px; margin-bottom: 22px;
 }
 .app-main h1 { font-size: 28px; font-weight: 500; margin: 0 0 6px; }
-.lede { color: #586576; margin: 0 0 22px; font-size: 16px; font-weight: 300; }
+.lede { color: #4b5563; margin: 0 0 22px; font-size: 16px; font-weight: 300; }
 
 .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 22px; align-items: start; }
 .card { background: #fff; border: 1px solid #e2e7ef; border-radius: 12px; padding: 24px; box-shadow: 0 1px 2px rgba(20, 40, 80, .05); }
@@ -30,28 +30,28 @@ body.app { background: #f4f6fa; min-height: 100vh; }
 .grid > .success { grid-column: 1; }
 
 .kv { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; font-size: 14px; }
-.kv dt { color: #586576; }
+.kv dt { color: #4b5563; }
 .kv dd { margin: 0; text-align: right; font-weight: 500; word-break: break-word; }
 .kv.total { font-size: 16px; }
 .summary hr { border: 0; border-top: 1px solid #e2e7ef; margin: 16px 0; }
-.chip { display: inline-block; background: #d0e2fb; color: var(--bhr-blue-dark); border-radius: 12px; padding: 1px 10px; font-size: 12px; font-weight: 500; }
+.chip { display: inline-block; background: #e0e7ff; color: var(--demo-accent-dark); border-radius: 12px; padding: 1px 10px; font-size: 12px; font-weight: 500; }
 .chip.green { background: #cdeed9; color: #0b4a22; }
 .mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
 
-.loading { color: #586576; font-size: 14px; padding: 12px 0; }
-.fineprint { color: #586576; font-size: 12px; line-height: 1.5; margin: 14px 0 0; }
-.alert { background: #fde8e8; color: var(--bhr-error); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+.loading { color: #4b5563; font-size: 14px; padding: 12px 0; }
+.fineprint { color: #4b5563; font-size: 12px; line-height: 1.5; margin: 14px 0 0; }
+.alert { background: #fde8e8; color: var(--demo-error); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
 
 .btn-primary {
   display: block; width: 100%; height: 50px; margin-top: 16px;
-  font: 500 17px Rubik, sans-serif; color: #fff; background: var(--bhr-blue);
-  border: 0; border-radius: 28px; cursor: pointer;
+  font: 500 17px system-ui, sans-serif; color: #fff; background: var(--demo-accent);
+  border: 0; border-radius: 8px; cursor: pointer;
 }
-.btn-primary:hover { background: #0f5fc9; }
+.btn-primary:hover { background: #3730a3; }
 .btn-primary:disabled { opacity: .6; cursor: progress; }
 .btn-secondary {
-  display: inline-block; margin-top: 18px; padding: 10px 22px; border-radius: 24px;
-  border: 1px solid var(--bhr-blue); color: var(--bhr-blue); text-decoration: none; font-size: 14px;
+  display: inline-block; margin-top: 18px; padding: 10px 22px; border-radius: 8px;
+  border: 1px solid var(--demo-accent); color: var(--demo-accent); text-decoration: none; font-size: 14px;
 }
 
 .success { text-align: center; }
@@ -72,3 +72,6 @@ body.app { background: #f4f6fa; min-height: 100vh; }
 .thanks .success .kv { max-width: 480px; }
 .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .btn-row .btn-primary { width: auto; padding: 0 28px; margin-top: 18px; display: inline-block; text-decoration: none; line-height: 50px; }
+
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--demo-text); }
+.brand-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--demo-accent); display: inline-block; }

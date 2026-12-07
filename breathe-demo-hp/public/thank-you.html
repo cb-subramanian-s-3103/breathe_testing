@@ -3,14 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Thank you | Breathe (Chargebee hosted pages demo)</title>
-  <link rel="icon" href="/assets/breathe-logo.svg">
+  <title>Demo HR software | Sample thank-you (simulated)</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/payment.css">
 </head>
 <body class="app">
+  <div class="demo-banner" id="demo-banner" data-testid="demo-banner" role="note">
+    <strong>SIMULATED DEMO</strong>
+    <span>Not affiliated with Breathe HR. No real payment is processed: test Chargebee site, test cards only. Do not enter real personal or card data.</span>
+    <span class="mode" id="demo-mode"></span>
+  </div>
   <header class="app-header">
-    <img src="/assets/breathe-logo.svg" alt="Breathe" height="28">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Demo HR software</span>
     <div class="app-user"><span id="company-name">&nbsp;</span><span class="avatar" id="avatar">?</span></div>
   </header>
 
@@ -25,7 +30,7 @@
       <dl class="kv" id="result-kv"></dl>
       <div class="btn-row">
         <a class="btn-primary" id="retry-btn" href="/account/setup_payment" hidden data-testid="retry-btn">Add a payment method</a>
-        <a class="btn-secondary" href="/en-gb/sign-up">Start another demo sign-up</a>
+        <a class="btn-secondary" href="/en-gb/sign-up">Start another sample sign-up</a>
       </div>
     </section>
 

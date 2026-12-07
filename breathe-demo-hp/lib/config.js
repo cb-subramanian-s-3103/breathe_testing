@@ -30,6 +30,11 @@ export function getConfig() {
   if (!mock && !apiKey) {
     throw new Error(`Live mode needs an API key in one of: ${API_KEY_NAMES.join(', ')}`);
   }
+  const site = env('CHARGEBEE_SITE', 'breathe-demo-test');
+  // Demo-only guard: live calls are only ever made against a Chargebee test site (their subdomains end in "-test").
+  if (!mock && !/-test$/.test(site)) {
+    throw new Error('Live mode is limited to Chargebee test sites (site name ending in "-test").');
+  }
 
   const defaultItemPriceId =
     pick('BREATHEDEMO_CHARGEBEE_ITEM_PRICE_ID', 'BreatheDemo_CHARGEBEE_ITEM_PRICE_ID', 'CHARGEBEE_ITEM_PRICE_ID') ||
@@ -41,7 +46,7 @@ export function getConfig() {
 
   return {
     mock,
-    site: env('CHARGEBEE_SITE', 'breathe-demo-test'),
+    site,
     apiKey,
     // Kept for parity with the components demo; hosted pages never need it in the browser.
     publishableKey: pick('BREATHEDEMO_CHARGEBEE_PUBLISHABLE_KEY', 'BreatheDemo_CHARGEBEE_PUBLISHABLE_KEY', 'CHARGEBEE_PUBLISHABLE_KEY'),

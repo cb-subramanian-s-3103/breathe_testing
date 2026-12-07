@@ -3,16 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Manage payment methods | Chargebee hosted page (simulated)</title>
+  <title>Simulated hosted payment page</title>
+  <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/chargebee-mock.css">
 </head>
 <body class="cb">
-  <div class="cb-top"><span>&#9679;</span> chargebee &middot; hosted page</div>
+  <div class="demo-banner" id="demo-banner" data-testid="demo-banner" role="note">
+    <strong>SIMULATED DEMO</strong>
+    <span>Not affiliated with Breathe HR. No real payment is processed: test Chargebee site, test cards only. Do not enter real personal or card data.</span>
+    <span class="mode" id="demo-mode"></span>
+  </div>
+  <div class="cb-top">Simulated hosted payment page</div>
   <div class="cb-wrap">
     <div class="cb-notice" data-testid="mock-notice"><strong>Simulated page.</strong> Mock mode has no Chargebee credentials, so this page stands in for the full-page hosted page that live mode redirects to. Nothing is charged or stored.</div>
     <div class="cb-card">
       <h1>Add a payment method</h1>
-      <p class="cb-sub">Your details are sent securely to Chargebee. Nothing is charged today.</p>
+      <p class="cb-sub">Simulated. Nothing is charged and nothing is stored.</p>
       <div id="cb-error" class="cb-error" hidden></div>
       <div class="cb-tabs">
         <button class="cb-tab active" data-m="card" type="button">Card</button>
@@ -38,12 +44,12 @@
           <div class="cb-field"><label>Sort code</label><input id="cb-sort" autocomplete="off" placeholder="10-88-00"></div>
           <div class="cb-field"><label>Account number</label><input id="cb-account" autocomplete="off" placeholder="00012345"></div>
         </div>
-        <label style="font-size:13px"><input type="checkbox" id="cb-mandate"> I authorise Breathe to collect payments by Bacs Direct Debit.</label>
+        <label style="font-size:13px"><input type="checkbox" id="cb-mandate"> I authorise Demo HR software to collect payments by Direct Debit (simulated).</label>
         <button class="cb-btn" id="cb-save-dd" type="button">Set up direct debit</button>
       </div>
       <button class="cb-link" id="cb-cancel" type="button">Cancel and go back</button>
     </div>
-    <div class="cb-foot">Secured by Chargebee (simulated)</div>
+    <div class="cb-foot">Simulated page. Nothing is processed.</div>
   </div>
   <script src="/js/mock-hosted-page.js"></script>
 </body>

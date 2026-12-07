@@ -4,7 +4,7 @@
   "plans": [
     {
       "id": "breathe-core-micro",
-      "name": "Breathe HR Micro",
+      "name": "Demo HR Micro",
       "description": "Core HR for 1-10 employees.",
       "employeeBand": "1-10",
       "prices": {
@@ -22,7 +22,7 @@
     },
     {
       "id": "breathe-core-starter",
-      "name": "Breathe HR Starter",
+      "name": "Demo HR Starter",
       "description": "Core HR for 11-20 employees.",
       "employeeBand": "11-20",
       "prices": {
@@ -40,7 +40,7 @@
     },
     {
       "id": "breathe-core-regular",
-      "name": "Breathe HR Regular",
+      "name": "Demo HR Regular",
       "description": "Core HR for 21-50 employees.",
       "employeeBand": "21-50",
       "prices": {
@@ -58,7 +58,7 @@
     },
     {
       "id": "breathe-core-pro",
-      "name": "Breathe HR Pro",
+      "name": "Demo HR Pro",
       "description": "Core HR for 51-100 employees.",
       "employeeBand": "51-100",
       "prices": {
@@ -76,7 +76,7 @@
     },
     {
       "id": "breathe-core-premium",
-      "name": "Breathe HR Premium",
+      "name": "Demo HR Premium",
       "description": "Core HR for 101-150 employees.",
       "employeeBand": "101-150",
       "prices": {
@@ -94,7 +94,7 @@
     },
     {
       "id": "breathe-core-plus",
-      "name": "Breathe HR Plus",
+      "name": "Demo HR Plus",
       "description": "Core HR for 151-200 employees.",
       "employeeBand": "151-200",
       "prices": {

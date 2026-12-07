@@ -49,7 +49,6 @@ await type('#name', 'Shah & Co Ltd');
 await page.selectOption('#numberOfEmployees', '20');
 await click(page.locator('[data-testid="plan-breathe-core-starter"]'));
 await type('#contactNumber', '07700 900123');
-await type('#password', 'Breathe2026x');
 await page.selectOption('#howHeard', 'Search Engine');
 await type('#referredBy', 'FRIEND-2026');
 await click(page.locator('#terms'));
